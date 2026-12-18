@@ -303,6 +303,8 @@ Layout: Host half `index.js`, Client half `client.js`, knowledge loader and rout
 
 ## License and disclaimer
 
-MIT — see [LICENSE](LICENSE). Knowledge-base sources and their licenses are listed in [knowledge/SOURCES.md](knowledge/SOURCES.md). The entries summarize general methods in original wording; no substantial portions of third-party documents are reproduced.
+This project is released under the [MIT License](LICENSE); the `LICENSE` file contains only the standard MIT license text.
+
+Third-party notice: the bundled knowledge base (`knowledge/`) is an original summary and paraphrase of public documentation. See [knowledge/SOURCES.md](knowledge/SOURCES.md) for per-item sources and licenses. No substantial portions of third-party documents are reproduced; only short, commonly used phrases and method names appear.
 
 This is an independent community plugin, not an official DeepSeek product and not endorsed or authorized by DeepSeek. DeepSeek and DeepSeek Harness are trademarks of their respective owners; they are used here only for compatibility disclosure.

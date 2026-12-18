@@ -303,6 +303,8 @@ node test/client.state.test.mjs # 状态机：busy→result→replace→undo、c
 
 ## 许可与声明
 
-本项目采用 [MIT 许可](LICENSE)。资料库整理自公开文档，逐条来源与许可见 [knowledge/SOURCES.md](knowledge/SOURCES.md)；其中方法要点属通用做法，以中文重新表述，未复制第三方文档的大段正文。
+本项目采用 [MIT 许可](LICENSE)，`LICENSE` 只包含标准的 MIT 许可正文。
+
+第三方资料说明：随包附带的资料库（`knowledge/`）是对公开文档的原创整理与转述，逐条来源及其许可列在 [knowledge/SOURCES.md](knowledge/SOURCES.md)。其中方法要点属于通用做法，以中文重新表述；只出现少量惯用短语与方法名称，未复制第三方文档的大段正文。
 
 本项目是独立的社区插件，并非 DeepSeek 官方出品，也未获得 DeepSeek 的背书或授权。DeepSeek、DeepSeek Harness 及相关名称归各自权利人所有；此处仅作兼容性说明。
