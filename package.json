@@ -1,6 +1,6 @@
 {
   "name": "@flame-creator01/dsh-prompt-improver",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -48,7 +48,7 @@
     "icon.svg"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.3.0-rc.4"
   },
   "dsh": {
     "bundle": {

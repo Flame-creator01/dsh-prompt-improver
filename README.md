@@ -10,7 +10,7 @@
   <a href="https://www.npmjs.com/package/@flame-creator01/dsh-prompt-improver"><img src="https://img.shields.io/npm/v/@flame-creator01/dsh-prompt-improver?style=flat-square&label=npm&color=cb3837" alt="npm version"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="license"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/stargazers"><img src="https://img.shields.io/github/stars/Flame-creator01/dsh-prompt-improver?style=flat-square" alt="GitHub stars"></a>
-  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.2-blue?style=flat-square" alt="DSH version">
+  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.4-blue?style=flat-square" alt="DSH version">
 </p>
 
 在 DeepSeek Harness 的输入框里加一枚 **✨ 优化提示词** 按钮：写好草稿，点一下，用当前会话的模型把草稿改写成更清晰、更具体、更可执行的提示词。结果先在对比面板里给你看，确认后才替换输入框；不会自动发送，也不会改动已发送的消息。
@@ -45,7 +45,7 @@
 
 ## 前置条件
 
-- DeepSeek Harness `^0.3.0-rc.2`（当前 profile 使用的版本即可）。
+- DeepSeek Harness `^0.3.0-rc.4`（已在 `0.3.0-rc.4` 上验证）。
 - 会话里已选择可用模型。改写跟随会话当前模型；没有可选模型时面板会提示先选模型，不会静默失败。
 - 无需额外 API key：鉴权走 DSH 宿主网关。草稿会作为改写请求发送给当前会话所用的模型服务。
 

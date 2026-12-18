@@ -10,7 +10,7 @@
   <a href="https://www.npmjs.com/package/@flame-creator01/dsh-prompt-improver"><img src="https://img.shields.io/npm/v/@flame-creator01/dsh-prompt-improver?style=flat-square&label=npm&color=cb3837" alt="npm version"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="license"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/stargazers"><img src="https://img.shields.io/github/stars/Flame-creator01/dsh-prompt-improver?style=flat-square" alt="GitHub stars"></a>
-  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.2-blue?style=flat-square" alt="DSH version">
+  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.4-blue?style=flat-square" alt="DSH version">
 </p>
 
 Adds an **✨ Improve prompt** button to the DeepSeek Harness composer. Write a draft, click once, and the current session model rewrites it into a clearer, more specific, more actionable prompt. The result appears in a comparison panel first; it only replaces your draft after you confirm. Nothing is auto-sent and no sent message is touched.
@@ -45,7 +45,7 @@ It helps you write a clearer prompt. It does not do the task for you and does no
 
 ## Requirements
 
-- DeepSeek Harness `^0.3.0-rc.2` (the version in your current profile is fine).
+- DeepSeek Harness `^0.3.0-rc.4` (verified on `0.3.0-rc.4`).
 - A model selected in the session. Rewrites follow the current session model; with no model available the panel asks you to pick one instead of failing silently.
 - No extra API key: authentication goes through the DSH host gateway. The draft is sent to the model service powering the current session as the input to the rewrite request.
 
