@@ -1,0 +1,16 @@
+- insert:
+    - id: prompt-optimizer
+      name: '@flame-creator01/dsh-prompt-improver'
+      config:
+        # 可选：指定改写用的模型路由。两者都留空时跟随会话当前模型。
+        provider: ''
+        model: ''
+        # 「优化提示词」一次请求的输出上限。
+        maxTokens: 4096
+        # 等待模型返回的时限（毫秒）；超时按可重试的失败处理。
+        timeoutMs: 90000
+        # 草稿字符数上限，超过时按钮给出的提示是「请精简后再优化」。
+        maxInputChars: 12000
+        # 默认改写强度：light（轻改，只做最小必要改动）
+        # / standard（标准，按模式补全，默认）/ deep（深化，充分展开）
+        intensity: standard

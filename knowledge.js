@@ -1,0 +1,189 @@
+/**
+ * 提示词知识库（Host 侧共享模块）
+ *
+ * 读取 `knowledge/patterns.json`：一份由公开资料整理的资料库，
+ * 包含原则（principles）、改写模式（modes）、技巧卡（cards）与来源（sources）。
+ *
+ * 本模块负责：
+ *   - 模式的查询与校验
+ *   - 「自动」模式的意图路由：用关键词信号给草稿打分，选出最合适的模式
+ *   - 把模式规则与相关技巧卡拼成改写请求的系统提示
+ *
+ * 不发起任何网络请求：资料库随插件离线分发。
+ */
+
+import { readFileSync } from 'node:fs'
+
+let cached = null
+
+/** 读取并缓存资料库。文件缺失或损坏时返回空结构，插件仍能降级为通用改写。 */
+export function loadKnowledge() {
+  if (cached) return cached
+  try {
+    const raw = readFileSync(new URL('./knowledge/patterns.json', import.meta.url), 'utf8')
+    const data = JSON.parse(raw)
+    cached = {
+      version: data.version ?? 1,
+      updated: data.updated ?? '',
+      principles: Array.isArray(data.principles) ? data.principles : [],
+      sources: Array.isArray(data.sources) ? data.sources : [],
+      modes: Array.isArray(data.modes) ? data.modes : [],
+      cards: Array.isArray(data.cards) ? data.cards : [],
+    }
+  } catch {
+    cached = { version: 0, updated: '', principles: [], sources: [], modes: [], cards: [] }
+  }
+  return cached
+}
+
+const norm = (s) => String(s ?? '').toLowerCase()
+
+/** 把 mode.signals 归一化成 { q, w } 列表；字符串默认权重 3。 */
+function signalsOf(mode) {
+  const out = []
+  for (const s of mode?.signals ?? []) {
+    if (typeof s === 'string' && s.trim()) out.push({ q: s.trim().toLowerCase(), w: 3 })
+    else if (s && typeof s === 'object' && typeof s.q === 'string' && s.q.trim()) {
+      out.push({ q: s.q.trim().toLowerCase(), w: Number.isFinite(s.w) ? s.w : 3 })
+    }
+  }
+  return out
+}
+
+/** 统计一个信号在文本里的出现次数（英文按整词边界，避免 "pr" 命中 "process"）。 */
+function countSignal(text, q) {
+  if (!q) return 0
+  if (/^[\x00-\x7f]+$/.test(q)) {
+    // 英文/ASCII 信号：左侧必须是词边界，允许右侧有常见词形变化（s、es、ing…）。
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const re = new RegExp(`(?<![a-z0-9_])${escaped}`, 'g')
+    return (text.match(re) || []).length
+  }
+  let count = 0
+  let i = 0
+  while ((i = text.indexOf(q, i)) >= 0) { count += 1; i += q.length }
+  return count
+}
+
+/**
+ * 给草稿做意图路由。返回按得分降序排列的候选模式；没有任何信号命中时返回 general。
+ * 只读、同步、无副作用，便于测试。
+ */
+export function routeMode(draft) {
+  const kb = loadKnowledge()
+  const text = norm(draft)
+  const scores = []
+  for (const mode of kb.modes) {
+    if (mode.id === 'auto') continue
+    const sigs = signalsOf(mode)
+    if (sigs.length === 0) continue
+    let score = 0
+    const hits = []
+    for (const { q, w } of sigs) {
+      const n = countSignal(text, q)
+      if (n > 0) {
+        // 同一信号重复出现收益递减，避免一个词刷满全部分数。
+        score += w + Math.min(2, n - 1) * 0.5
+        hits.push(q)
+      }
+    }
+    scores.push({ id: mode.id, score, hits })
+  }
+  scores.sort((a, b) => b.score - a.score)
+  if (scores.length === 0 || scores[0].score <= 0) {
+    return { modeId: 'general', scores }
+  }
+  return { modeId: scores[0].id, scores }
+}
+
+/** 规范化请求的模式 id：未知值回退到 auto。 */
+export function normalizeModeId(mode) {
+  const kb = loadKnowledge()
+  const id = typeof mode === 'string' ? mode.trim() : ''
+  return kb.modes.some(m => m.id === id) ? id : 'auto'
+}
+
+/**
+ * 根据请求的模式与草稿，给出本次改写的计划：
+ *   requested：用户选择的模式（可能是 auto）
+ *   resolved：实际套用的具体模式（auto 经路由后得到）
+ *   cards：要注入系统提示的技巧卡对象
+ */
+export function planFor(draft, requestedMode) {
+  const kb = loadKnowledge()
+  const requested = normalizeModeId(requestedMode)
+  let resolvedId
+  let autoDetail = null
+  if (requested === 'auto') {
+    const routed = routeMode(draft)
+    resolvedId = routed.modeId
+    autoDetail = { candidates: routed.scores.slice(0, 3).map(s => ({ id: s.id, score: s.score })) }
+  } else {
+    resolvedId = requested
+  }
+  const mode = kb.modes.find(m => m.id === resolvedId) || kb.modes.find(m => m.id === 'general') || null
+  const byId = new Map(kb.cards.map(c => [c.id, c]))
+  const cardIds = Array.isArray(mode?.cards) ? mode.cards : []
+  const cards = []
+  for (const id of cardIds) {
+    const card = byId.get(id)
+    if (card) cards.push(card)
+  }
+  return { requested, resolvedId, mode, cards, autoDetail }
+}
+
+/** 面向浏览器的模式目录（不含内部信号词）。 */
+export function listModes() {
+  const kb = loadKnowledge()
+  return kb.modes.map(m => ({
+    id: m.id,
+    label: m.label,
+    summary: m.summary,
+    when: m.when,
+    isAuto: m.id === 'auto',
+  }))
+}
+
+/** 资料库统计信息（插件管理页 / 调试用）。 */
+export function knowledgeStats() {
+  const kb = loadKnowledge()
+  return {
+    version: kb.version,
+    updated: kb.updated,
+    principles: kb.principles.length,
+    modes: kb.modes.length,
+    cards: kb.cards.length,
+    sources: kb.sources.length,
+  }
+}
+
+/**
+ * 拼出本次改写的系统提示：通用规则 + 模式规则 + 技巧卡（每张卡的“怎么做”）。
+ * @param {{ mode: any, cards: any[] }} plan
+ * @param {string} basePrompt 通用改写规则（来自 index.js 的 SYSTEM_PROMPT）
+ */
+export function buildSystemPrompt(plan, basePrompt) {
+  const { mode, cards } = plan
+  const parts = [String(basePrompt ?? '')]
+  if (mode) {
+    parts.push('')
+    parts.push(`【本次改写模式】${mode.label?.zh || mode.id}（${mode.id}）`)
+    parts.push('这个模式的要求（在不违背上面通用规则的前提下优先遵守）：')
+    for (const rule of mode.rules || []) parts.push(`- ${rule}`)
+    if (mode.skeleton) {
+      parts.push('可参考的结构骨架（按草稿意图选用，不要机械照抄）：')
+      parts.push(mode.skeleton)
+    }
+  }
+  const cardList = (cards || []).filter(Boolean)
+  if (cardList.length > 0) {
+    parts.push('')
+    parts.push('【本次重点使用的技巧】')
+    for (const card of cardList) {
+      const title = card.title?.zh || card.id
+      const how = card.how || ''
+      parts.push(`- ${title}：${how}`)
+    }
+  }
+  return parts.join('\n')
+}

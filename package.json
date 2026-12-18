@@ -1,0 +1,61 @@
+{
+  "name": "@flame-creator01/dsh-prompt-improver",
+  "version": "1.0.1",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "author": "Flame-creator01",
+  "description": "优化提示词：输入框工具行的「优化提示词」按钮与改写模式选择器，附带一份从公开资料整理的提示词资料库（9 条原则、8 个模式、22 张技巧卡、17 个来源）；用会话当前模型把草稿改写得更清晰完整，可对比、可撤销，不自动发送、不修改历史消息。",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "prompt-optimizer",
+    "prompt-engineering",
+    "cordis"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flame-creator01/dsh-prompt-improver.git"
+  },
+  "homepage": "https://github.com/Flame-creator01/dsh-prompt-improver#readme",
+  "bugs": {
+    "url": "https://github.com/Flame-creator01/dsh-prompt-improver/issues"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./knowledge": "./knowledge.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "knowledge.js",
+    "knowledge/patterns.json",
+    "knowledge/PRINCIPLES.md",
+    "knowledge/SOURCES.md",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "test",
+    "README.md",
+    "README.en.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="po-spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b7cfa"/>
+      <stop offset="1" stop-color="#8a5cf6"/>
+    </linearGradient>
+  </defs>
+  <!-- speech bubble outline -->
+  <path d="M10.5 6.5h15A5.5 5.5 0 0 1 31 12v7.5a5.5 5.5 0 0 1-5.5 5.5h-8.2l-5.6 4.2a.9.9 0 0 1-1.4-.7V25h-.3A5.5 5.5 0 0 1 4.5 19.5V12a5.5 5.5 0 0 1 6-5.5z" fill="none" stroke="url(#po-spark)" stroke-width="2.1" stroke-linejoin="round"/>
+  <!-- large sparkle -->
+  <path d="M15.2 10.3l1.35 3.55 3.55 1.35-3.55 1.35L15.2 20.1l-1.35-3.55-3.55-1.35 3.55-1.35z" fill="url(#po-spark)"/>
+  <!-- small sparkle -->
+  <path d="M23.1 14.9l.72 1.78 1.78.72-1.78.72-.72 1.78-.72-1.78-1.78-.72 1.78-.72z" fill="#f5a524"/>
+</svg>

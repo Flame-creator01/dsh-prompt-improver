@@ -1,0 +1,1550 @@
+{
+  "version": 1,
+  "updated": "2026-12-14",
+  "name": "prompt-craft-knowledge",
+  "description": "优化提示词插件的知识库：提示工程原则、改写模式与技巧卡片。所有条目均由公开资料整理并标注来源（见 sources）。",
+  "principles": [
+    {
+      "id": "clarity",
+      "title": {
+        "zh": "清楚、直接、具体",
+        "en": "Be clear and specific"
+      },
+      "summary": "把目标、交付物、受众、格式与限制写明确；把“更好/简短/专业”换成可检验的标准。",
+      "sources": [
+        "s-anthropic-best",
+        "s-openai-pe",
+        "s-google-gemini",
+        "s-dair-tips"
+      ]
+    },
+    {
+      "id": "context",
+      "title": {
+        "zh": "提供背景与动机",
+        "en": "Give context and motivation"
+      },
+      "summary": "解释“为什么”和“给谁用”，模型才能做出更有针对性的判断。",
+      "sources": [
+        "s-anthropic-best",
+        "s-google-gemini"
+      ]
+    },
+    {
+      "id": "structure",
+      "title": {
+        "zh": "用清晰的结构分隔内容",
+        "en": "Structure the prompt"
+      },
+      "summary": "用 Markdown 小节、分隔符或一致的 XML 标签区分指令、背景、示例与输入数据。",
+      "sources": [
+        "s-openai-pe",
+        "s-anthropic-best",
+        "s-google-gemini",
+        "s-ms-learn"
+      ]
+    },
+    {
+      "id": "examples",
+      "title": {
+        "zh": "用少量高质量示例示范",
+        "en": "Use a few good examples"
+      },
+      "summary": "3–5 个相关、有多样性且格式一致的输入→输出示例，往往比长篇解释更能稳定格式与语气。",
+      "sources": [
+        "s-anthropic-best",
+        "s-openai-pe",
+        "s-google-gemini",
+        "s-dair-fewshot"
+      ]
+    },
+    {
+      "id": "think",
+      "title": {
+        "zh": "复杂任务给足思考空间",
+        "en": "Give room to think on hard tasks"
+      },
+      "summary": "拆解步骤、先列依据再作答；但具备内部思考的推理模型通常不需要被强行要求展示思维链。",
+      "sources": [
+        "s-openai-cookbook-reliability",
+        "s-dair-cot",
+        "s-ms-learn",
+        "s-google-gemini"
+      ]
+    },
+    {
+      "id": "grounding",
+      "title": {
+        "zh": "有依据、可核对",
+        "en": "Ground and make verifiable"
+      },
+      "summary": "引用来源、标注不确定、给模型“不知道”的出口，减少编造。",
+      "sources": [
+        "s-ms-learn",
+        "s-google-gemini",
+        "s-anthropic-best"
+      ]
+    },
+    {
+      "id": "format",
+      "title": {
+        "zh": "把输出格式说死",
+        "en": "Specify the output"
+      },
+      "summary": "明确格式、长度、顺序与语气；用正向描述代替大量“不要”。",
+      "sources": [
+        "s-anthropic-best",
+        "s-google-gemini",
+        "s-ms-learn"
+      ]
+    },
+    {
+      "id": "iterate",
+      "title": {
+        "zh": "定义成功标准并迭代",
+        "en": "Define success and iterate"
+      },
+      "summary": "先定义可检查的成功标准，用代表性样例对比每次改动；提示工程是迭代过程。",
+      "sources": [
+        "s-anthropic-overview",
+        "s-openai-gpt63",
+        "s-google-gemini"
+      ]
+    },
+    {
+      "id": "reuse",
+      "title": {
+        "zh": "把好用的写法沉淀为可复用的模式",
+        "en": "Turn good prompts into reusable patterns"
+      },
+      "summary": "好提示词往往是「模式」：明确角色、任务、约束与输出格式。把有效的写法保存下来、按场景复用并迭代，比每次从零写起更稳定。",
+      "sources": [
+        "s-fabric",
+        "s-prompts-chat",
+        "s-anthropic-overview"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s-openai-pe",
+      "org": "OpenAI",
+      "title": "Prompt engineering — OpenAI API Docs",
+      "url": "https://platform.openai.com/docs/guides/prompt-engineering",
+      "retrieved": "2026-12-14",
+      "note": "Markdown 版抓自同路径 .md；要点：消息角色、# Identity/# Instructions/# Examples 结构、范例与上下文。文档版权归 OpenAI，此处仅作摘要引用。"
+    },
+    {
+      "id": "s-openai-cookbook-reliability",
+      "org": "OpenAI Cookbook",
+      "title": "Techniques to improve reliability",
+      "url": "https://cookbook.openai.com/articles/techniques_to_improve_reliability",
+      "retrieved": "2026-12-14",
+      "note": "仓库许可 MIT（openai/openai-cookbook）。要点：拆分复杂任务、先推理再作答、自洽性多次采样。"
+    },
+    {
+      "id": "s-openai-gpt63",
+      "org": "OpenAI",
+      "title": "Using GPT-6.3 — Prompting best practices",
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices",
+      "retrieved": "2026-12-14",
+      "note": "要点：编码的任务定义/测试验证/Markdown 规范；为他人写作时交代受众与目的；定义可判定的完成标准；迭代评测。原文为 Codex 场景下的系统提示词片段，这里只提炼其中可迁移的通用写法。"
+    },
+    {
+      "id": "s-anthropic-best",
+      "org": "Anthropic",
+      "title": "Prompting best practices — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "retrieved": "2026-12-14",
+      "note": "Markdown 版抓自同路径 .md。要点：清楚直接、补充动机、3–5 个相关多样示例、XML 标签、角色、长文放前问题放后、正向格式指示、迭代与评测。"
+    },
+    {
+      "id": "s-anthropic-overview",
+      "org": "Anthropic",
+      "title": "Prompt engineering overview — Claude Platform Docs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+      "retrieved": "2026-12-14",
+      "note": "要点：开始改写前应有成功标准与可测试的方法。"
+    },
+    {
+      "id": "s-anthropic-metaprompt",
+      "org": "Anthropic Cookbook",
+      "title": "Metaprompt",
+      "url": "https://github.com/anthropics/claude-cookbooks/blob/main/misc/metaprompt.ipynb",
+      "retrieved": "2026-12-14",
+      "note": "要点：先明确任务与输入变量再写提示词；示例展示了带规则、角色、输出结构与引用的提示词写法。仓库许可见 claude-cookbooks/LICENSE。"
+    },
+    {
+      "id": "s-google-gemini",
+      "org": "Google AI for Developers",
+      "title": "Prompt design strategies — Gemini API",
+      "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies",
+      "retrieved": "2026-12-14",
+      "note": "要点：清楚具体的指令、约束、输出格式、零样本/少样本、加背景、结构一致；推理模型通常自动内部思考。"
+    },
+    {
+      "id": "s-ms-learn",
+      "org": "Microsoft Learn",
+      "title": "Prompt engineering techniques — Microsoft Foundry",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/prompt-engineering",
+      "retrieved": "2026-12-14",
+      "note": "要点：指令前置与首尾呼应、用语法/分隔符、拆解任务、给出结构、引用与依据、给模型“不知道”的出口、CoT 仅适用于非推理模型。"
+    },
+    {
+      "id": "s-dair-tips",
+      "org": "DAIR.AI · Prompt Engineering Guide",
+      "title": "General Tips for Designing Prompts",
+      "url": "https://www.promptingguide.ai/introduction/tips",
+      "retrieved": "2026-12-14",
+      "note": "要点：从简开始迭代、指令明确具体、避免含糊、说“要做什么”而非“不要做什么”。仓库许可 MIT。"
+    },
+    {
+      "id": "s-dair-zeroshot",
+      "org": "DAIR.AI · Prompt Engineering Guide",
+      "title": "Zero-Shot Prompting",
+      "url": "https://www.promptingguide.ai/techniques/zeroshot",
+      "retrieved": "2026-12-14",
+      "note": "不给示例、直接下指令；零样本不够时改用少样本。"
+    },
+    {
+      "id": "s-dair-fewshot",
+      "org": "DAIR.AI · Prompt Engineering Guide",
+      "title": "Few-Shot Prompting",
+      "url": "https://www.promptingguide.ai/techniques/fewshot",
+      "retrieved": "2026-12-14",
+      "note": "要点：用示例让模型在上下文中学习；标签空间、输入分布与示例格式都重要。"
+    },
+    {
+      "id": "s-dair-cot",
+      "org": "DAIR.AI · Prompt Engineering Guide",
+      "title": "Chain-of-Thought Prompting",
+      "url": "https://www.promptingguide.ai/techniques/cot",
+      "retrieved": "2026-12-14",
+      "note": "要点：Wei et al. 2022 的少样本思维链；Kojima et al. 2022 的零样本 CoT（Let's think step by step）。"
+    },
+    {
+      "id": "s-dair-selfconsistency",
+      "org": "DAIR.AI · Prompt Engineering Guide",
+      "title": "Self-Consistency",
+      "url": "https://www.promptingguide.ai/techniques/consistency",
+      "retrieved": "2026-12-14",
+      "note": "要点：采样多条推理路径再取最一致的答案（Wang et al. 2022）。"
+    },
+    {
+      "id": "s-dair-chaining",
+      "org": "DAIR.AI · Prompt Engineering Guide",
+      "title": "Prompt Chaining",
+      "url": "https://www.promptingguide.ai/techniques/prompt_chaining",
+      "retrieved": "2026-12-14",
+      "note": "要点：把复杂任务拆成子任务，上一步输出作为下一步输入，提高可控性与可调试性。"
+    },
+    {
+      "id": "s-dair-react",
+      "org": "DAIR.AI · Prompt Engineering Guide",
+      "title": "ReAct Prompting",
+      "url": "https://www.promptingguide.ai/techniques/react",
+      "retrieved": "2026-12-14",
+      "note": "Yao et al. 2022：推理与行动交错，借助外部工具获取信息。"
+    },
+    {
+      "id": "s-fabric",
+      "org": "Daniel Miessler · Fabric",
+      "title": "Fabric — Patterns for AI (README)",
+      "url": "https://github.com/danielmiessler/fabric",
+      "retrieved": "2026-12-14",
+      "note": "理念：把问题拆成小份，用可复用的「Patterns」逐个处理；把好用的提示词沉淀为可管理、可复用的模式。仓库许可 MIT。"
+    },
+    {
+      "id": "s-prompts-chat",
+      "org": "prompts.chat (Awesome ChatGPT Prompts)",
+      "title": "prompts.chat — open-source prompt library",
+      "url": "https://github.com/f/prompts.chat",
+      "retrieved": "2026-12-14",
+      "note": "社区提示词库，展示了「角色 + 任务 + 约束 + 输出格式」的常见模板形态，用来印证本库的模式化做法；未直接复制其提示词正文。"
+    }
+  ],
+  "modes": [
+    {
+      "id": "auto",
+      "label": {
+        "zh": "自动",
+        "en": "Auto"
+      },
+      "summary": {
+        "zh": "按草稿意图自动选择最合适的模式",
+        "en": "Pick the best mode from the draft"
+      },
+      "when": {
+        "zh": "不确定选哪个时用它。",
+        "en": "Use when unsure which mode fits."
+      },
+      "rules": [],
+      "cards": []
+    },
+    {
+      "id": "general",
+      "label": {
+        "zh": "通用",
+        "en": "General"
+      },
+      "summary": {
+        "zh": "日常请求：让任务更清楚、更完整",
+        "en": "Everyday requests, made clearer"
+      },
+      "when": {
+        "zh": "没有明显领域特征的请求；想把要求说清楚。",
+        "en": "No clear domain; make the request clear."
+      },
+      "signals": [],
+      "rules": [
+        "先写清任务目标与交付物：要产出什么、给谁看、用来做什么。",
+        "把隐含要求写成明确约束：范围、长度、语言、格式、必须包含与不必包含的内容。",
+        "用标题或小节组织：任务、背景、要求、输出格式；只保留真正有用的部分，不堆砌模板。",
+        "把模糊的词换成可检验的标准（例如“简短”写成“不超过 200 字”）。",
+        "缺少关键信息时用 `[请补充：…]` 占位，不要编造事实。"
+      ],
+      "skeleton": "请完成：…\n\n背景：…\n\n要求：\n1. …\n2. …\n\n输出格式：…",
+      "cards": [
+        "clarity",
+        "context",
+        "structure",
+        "output-format",
+        "constraints",
+        "do-instead",
+        "give-an-out",
+        "iterative-eval"
+      ]
+    },
+    {
+      "id": "coding",
+      "label": {
+        "zh": "编码",
+        "en": "Coding"
+      },
+      "summary": {
+        "zh": "写代码、改 bug、加功能、重构、测试",
+        "en": "Code, debug, refactor, test"
+      },
+      "when": {
+        "zh": "涉及编写或修改代码、排查程序问题、运行测试等。",
+        "en": "Writing or changing code, debugging, tests."
+      },
+      "signals": [
+        "代码",
+        "函数",
+        "方法",
+        "脚本",
+        "程序",
+        "报错",
+        "异常",
+        "栈",
+        "崩溃",
+        "调试",
+        "debug",
+        "bug",
+        "重构",
+        "单元测试",
+        "单测",
+        "测试一下",
+        "用例",
+        "接口",
+        "组件",
+        "类",
+        "模块",
+        "依赖",
+        "编译",
+        "类型",
+        "类型错误",
+        "报错信息",
+        "堆栈",
+        "日志分析",
+        "sql",
+        "正则",
+        "正则表达式",
+        "算法",
+        "时间复杂度",
+        "性能优化",
+        "部署",
+        "git",
+        "commit",
+        "合并冲突",
+        "python",
+        "typescript",
+        "javascript",
+        "react",
+        "vue",
+        "node",
+        "html",
+        "css",
+        "java",
+        "golang",
+        "rust",
+        "c++",
+        "c#",
+        "bash",
+        "powershell",
+        "api",
+        "sdk",
+        "npm",
+        "pnpm",
+        "webpack",
+        "vite",
+        "特征",
+        "feature",
+        "refactor",
+        "unittest",
+        "pytest",
+        "compile",
+        "exception",
+        "stack trace",
+        "pull request",
+        "pr",
+        "fix the bug",
+        "function",
+        "class",
+        "endpoint",
+        "schema",
+        "migration",
+        "regex",
+        "写代码",
+        "代码片段",
+        "写函数",
+        "写个函数",
+        "写一个函数",
+        "代码审查",
+        "code review",
+        "重构一下",
+        {
+          "q": "readme",
+          "w": 4
+        },
+        {
+          "q": "文档",
+          "w": 1
+        },
+        {
+          "q": "配置文件",
+          "w": 3
+        },
+        {
+          "q": "error",
+          "w": 2
+        },
+        {
+          "q": "命令行",
+          "w": 2
+        },
+        {
+          "q": "终端",
+          "w": 2
+        },
+        {
+          "q": "安装依赖",
+          "w": 3
+        }
+      ],
+      "rules": [
+        "明确角色与任务边界：做什么、在哪个项目/技术栈里做、哪些地方不要动。",
+        "给出环境与约束：语言或框架版本、运行命令、依赖限制、兼容性要求。",
+        "说明验收方式：完成后要跑哪些测试或命令、如何确认完成；若失败需要报告什么。",
+        "要求先定位原因再改，改动尽量小且可解释，列出改动点。",
+        "指定输出：补丁或完整代码加简短说明；代码用 Markdown 围栏并标注语言，路径、函数名用反引号。"
+      ],
+      "skeleton": "你是一名…工程师。\n\n任务：…\n\n环境：…\n\n要求：\n1. …\n2. …\n\n验收：…\n\n输出：…",
+      "cards": [
+        "role-prompting",
+        "context",
+        "constraints",
+        "tests-validation",
+        "output-format",
+        "examples",
+        "clarity"
+      ]
+    },
+    {
+      "id": "writing",
+      "label": {
+        "zh": "写作",
+        "en": "Writing"
+      },
+      "summary": {
+        "zh": "邮件、周报、文案、文章、润色改写",
+        "en": "Emails, reports, copy, polishing"
+      },
+      "when": {
+        "zh": "写给人看的文字：邮件、报告、文章、文案，或对已有文字润色、改写、总结。",
+        "en": "Human-facing text: emails, reports, copy, rewriting."
+      },
+      "signals": [
+        "周报",
+        "日报",
+        "月报",
+        "周报内容",
+        "邮件",
+        "文案",
+        "文章",
+        "报告",
+        "通知",
+        "演讲稿",
+        "发言稿",
+        "推文",
+        "帖子",
+        "简历",
+        "求职信",
+        "润色",
+        {
+          "q": "改写",
+          "w": 2
+        },
+        {
+          "q": "重写",
+          "w": 2
+        },
+        "扩写",
+        "缩写",
+        {
+          "q": "总结一下",
+          "w": 2
+        },
+        "总结成",
+        "帮我总结",
+        {
+          "q": "概括",
+          "w": 2
+        },
+        "摘要",
+        "散文",
+        "小说",
+        "故事",
+        "诗歌",
+        "广告语",
+        "宣传语",
+        "新闻稿",
+        "发布会",
+        "开场白",
+        "祝酒词",
+        "回复客户",
+        "回复领导",
+        "措辞",
+        "语气",
+        "文风",
+        "排版",
+        "病句",
+        "错别字",
+        "写给",
+        "email",
+        "e-mail",
+        "rewrite",
+        "proofread",
+        "polish",
+        "blog",
+        "article",
+        "newsletter",
+        "copywriting",
+        "caption",
+        "essay",
+        "story",
+        "poem",
+        "summary",
+        "summarize",
+        "paraphrase",
+        "tone",
+        "wording",
+        "draft a",
+        "write a report",
+        "weekly report",
+        "cover letter"
+      ],
+      "rules": [
+        "明确受众、目的、发布渠道，以及读者读完后的反应或行动。",
+        "指定语气与风格（正式、口语、克制、有温度…）与篇幅（字数或段数）。",
+        "列出必须包含的信息，以及不应写进对外文本的内容（内部推理、未公开细节）。",
+        "若为润色或改写：明确要保留的意思，以及要改的层面（结构、措辞、语气、长度）。",
+        "指定输出格式（如主题/正文/结尾，或分段），避免不必要的 Markdown 格式。"
+      ],
+      "skeleton": "请写…（文体）。\n\n读者：…\n目的：…\n语气：…\n篇幅：…\n\n必须包含：…\n不要包含：…\n\n输出格式：…",
+      "cards": [
+        "audience",
+        "context",
+        "output-format",
+        "do-instead",
+        "verbosity",
+        "clarity",
+        "examples"
+      ]
+    },
+    {
+      "id": "analysis",
+      "label": {
+        "zh": "分析",
+        "en": "Analysis"
+      },
+      "summary": {
+        "zh": "比较方案、推理决策、拆解原因",
+        "en": "Compare, reason, decide"
+      },
+      "when": {
+        "zh": "需要比较、评估、找原因、论证观点或做决策。",
+        "en": "Comparing options, evaluating, reasoning, deciding."
+      },
+      "signals": [
+        {
+          "q": "评估",
+          "w": 4
+        },
+        {
+          "q": "推理",
+          "w": 4
+        },
+        {
+          "q": "论证",
+          "w": 4
+        },
+        {
+          "q": "为何",
+          "w": 3
+        },
+        {
+          "q": "利弊",
+          "w": 4
+        },
+        {
+          "q": "优缺点",
+          "w": 4
+        },
+        {
+          "q": "权衡",
+          "w": 4
+        },
+        {
+          "q": "选型",
+          "w": 4
+        },
+        {
+          "q": "可行性",
+          "w": 4
+        },
+        {
+          "q": "方案对比",
+          "w": 5
+        },
+        {
+          "q": "根因",
+          "w": 3
+        },
+        {
+          "q": "推导",
+          "w": 4
+        },
+        {
+          "q": "证明",
+          "w": 3
+        },
+        {
+          "q": "analyze",
+          "w": 4
+        },
+        {
+          "q": "analyse",
+          "w": 4
+        },
+        {
+          "q": "compare",
+          "w": 4
+        },
+        {
+          "q": "evaluate",
+          "w": 4
+        },
+        {
+          "q": "trade-off",
+          "w": 4
+        },
+        {
+          "q": "tradeoff",
+          "w": 4
+        },
+        {
+          "q": "which is better",
+          "w": 4
+        },
+        {
+          "q": "reason about",
+          "w": 3
+        },
+        {
+          "q": "prove",
+          "w": 3
+        },
+        {
+          "q": "deduce",
+          "w": 3
+        },
+        {
+          "q": "root cause",
+          "w": 3
+        },
+        {
+          "q": "pros and cons",
+          "w": 4
+        },
+        {
+          "q": "分析一下",
+          "w": 4
+        },
+        {
+          "q": "分析这个",
+          "w": 4
+        },
+        {
+          "q": "分析以下",
+          "w": 4
+        },
+        {
+          "q": "对比一下",
+          "w": 4
+        },
+        {
+          "q": "对比这两",
+          "w": 4
+        },
+        {
+          "q": "比较一下",
+          "w": 4
+        },
+        {
+          "q": "比较这两种",
+          "w": 4
+        },
+        {
+          "q": "哪个更",
+          "w": 3
+        },
+        {
+          "q": "更适合",
+          "w": 2
+        },
+        {
+          "q": "评估一下",
+          "w": 4
+        },
+        {
+          "q": "评估这个",
+          "w": 4
+        },
+        {
+          "q": "为什么",
+          "w": 2
+        },
+        {
+          "q": "原因",
+          "w": 3
+        },
+        {
+          "q": "判断依据",
+          "w": 4
+        },
+        {
+          "q": "值不值得",
+          "w": 4
+        },
+        {
+          "q": "要不要",
+          "w": 3
+        }
+      ],
+      "rules": [
+        "明确要回答的问题与交付物：结论、依据、建议，或方案对比表。",
+        "列出已知条件、假设与约束；区分事实、推断和未知。",
+        "要求给出关键判断依据；证据不足或无法确定时明确说明，而不是猜。",
+        "重要事实结论就近标注来源；不确定时给出置信程度或还需补充的信息。",
+        "对具备内部思考的推理模型，不必强行要求“一步一步思考”或展示思维链；需要可核查时，要求列出论证要点与前提即可。"
+      ],
+      "skeleton": "请分析以下问题：…\n\n已知：…\n约束：…\n\n请给出：\n1. 明确结论\n2. 关键依据（逐条对应证据或假设）\n3. 风险、不确定性与另一种可能\n4. 建议的下一步",
+      "cards": [
+        "clarity",
+        "decomposition",
+        "assumptions",
+        "give-an-out",
+        "citations",
+        "self-consistency",
+        "chain-of-thought"
+      ]
+    },
+    {
+      "id": "learning",
+      "label": {
+        "zh": "学习",
+        "en": "Learning"
+      },
+      "summary": {
+        "zh": "解释概念、入门、教学式讲解",
+        "en": "Explain concepts, teach, learn"
+      },
+      "when": {
+        "zh": "想弄懂一个概念或原理，需要通俗讲解、例子或学习路径。",
+        "en": "Understanding concepts with examples and explanations."
+      },
+      "signals": [
+        {
+          "q": "解释",
+          "w": 4
+        },
+        {
+          "q": "理解",
+          "w": 3
+        },
+        {
+          "q": "学习",
+          "w": 3
+        },
+        {
+          "q": "入门",
+          "w": 4
+        },
+        {
+          "q": "教我",
+          "w": 4
+        },
+        {
+          "q": "什么是",
+          "w": 4
+        },
+        {
+          "q": "是什么",
+          "w": 3
+        },
+        {
+          "q": "通俗",
+          "w": 4
+        },
+        {
+          "q": "举个例子",
+          "w": 3
+        },
+        {
+          "q": "类比",
+          "w": 3
+        },
+        {
+          "q": "原理",
+          "w": 4
+        },
+        {
+          "q": "概念",
+          "w": 3
+        },
+        {
+          "q": "区别",
+          "w": 2
+        },
+        {
+          "q": "差别",
+          "w": 2
+        },
+        {
+          "q": "学习路线",
+          "w": 5
+        },
+        {
+          "q": "讲解",
+          "w": 4
+        },
+        {
+          "q": "科普",
+          "w": 4
+        },
+        {
+          "q": "通俗易懂",
+          "w": 4
+        },
+        {
+          "q": "explain",
+          "w": 4
+        },
+        {
+          "q": "teach me",
+          "w": 4
+        },
+        {
+          "q": "what is",
+          "w": 4
+        },
+        {
+          "q": "how does",
+          "w": 3
+        },
+        {
+          "q": "how do i learn",
+          "w": 4
+        },
+        {
+          "q": "understand",
+          "w": 2
+        },
+        {
+          "q": "beginner",
+          "w": 3
+        },
+        {
+          "q": "eli5",
+          "w": 4
+        },
+        {
+          "q": "concept",
+          "w": 3
+        },
+        {
+          "q": "difference between",
+          "w": 2
+        },
+        {
+          "q": "怎么理解",
+          "w": 4
+        },
+        {
+          "q": "怎么学",
+          "w": 3
+        },
+        {
+          "q": "学习路线",
+          "w": 4
+        },
+        {
+          "q": "入门教程",
+          "w": 4
+        }
+      ],
+      "rules": [
+        "说明学习者当前水平（初学者/有基础）与目标：学完后能解释什么、能做什么。",
+        "先用一句话给出核心定义，再逐层展开；配一个具体例子或生活化类比。",
+        "控制篇幅与用词；列出常见误解与自检问题。",
+        "可按“先直觉、后形式化”的顺序组织；标明必须先掌握的前置概念。"
+      ],
+      "skeleton": "请用面向…的方式解释…。\n\n我的背景：…\n学完后我希望能够：…\n\n请包括：\n1. 一句话核心定义\n2. 一个贴近生活的例子或类比\n3. 分点展开的关键概念\n4. 常见误解\n5. 2–3 个自检问题（先不给答案）",
+      "cards": [
+        "audience",
+        "clarity",
+        "examples",
+        "output-format",
+        "decomposition",
+        "assumptions"
+      ]
+    },
+    {
+      "id": "research",
+      "label": {
+        "zh": "调研",
+        "en": "Research"
+      },
+      "summary": {
+        "zh": "查资料、要来源、做事实核查",
+        "en": "Gather sources, verify facts"
+      },
+      "when": {
+        "zh": "需要调研、查最新信息、找来源或核实事实。",
+        "en": "Research, latest info, sources, fact-checking."
+      },
+      "signals": [
+        {
+          "q": "调研",
+          "w": 5
+        },
+        {
+          "q": "研究",
+          "w": 3
+        },
+        {
+          "q": "查一下",
+          "w": 4
+        },
+        {
+          "q": "查查",
+          "w": 4
+        },
+        {
+          "q": "搜一下",
+          "w": 4
+        },
+        {
+          "q": "搜索",
+          "w": 3
+        },
+        {
+          "q": "资料",
+          "w": 3
+        },
+        {
+          "q": "来源",
+          "w": 4
+        },
+        {
+          "q": "引用",
+          "w": 4
+        },
+        {
+          "q": "文献",
+          "w": 4
+        },
+        {
+          "q": "出处",
+          "w": 4
+        },
+        {
+          "q": "最新",
+          "w": 3
+        },
+        {
+          "q": "事实核查",
+          "w": 5
+        },
+        {
+          "q": "核实",
+          "w": 4
+        },
+        {
+          "q": "综述",
+          "w": 4
+        },
+        {
+          "q": "政策",
+          "w": 2
+        },
+        {
+          "q": "行情",
+          "w": 3
+        },
+        {
+          "q": "新闻",
+          "w": 3
+        },
+        {
+          "q": "竞品",
+          "w": 3
+        },
+        {
+          "q": "research",
+          "w": 4
+        },
+        {
+          "q": "investigate",
+          "w": 4
+        },
+        {
+          "q": "cite",
+          "w": 3
+        },
+        {
+          "q": "citation",
+          "w": 4
+        },
+        {
+          "q": "sources",
+          "w": 3
+        },
+        {
+          "q": "literature",
+          "w": 4
+        },
+        {
+          "q": "fact check",
+          "w": 5
+        },
+        {
+          "q": "fact-check",
+          "w": 5
+        },
+        {
+          "q": "latest",
+          "w": 3
+        },
+        {
+          "q": "survey",
+          "w": 3
+        },
+        {
+          "q": "find information",
+          "w": 4
+        },
+        {
+          "q": "find papers",
+          "w": 4
+        }
+      ],
+      "rules": [
+        "明确研究问题、范围、时间范围、地域与可信来源类型（官方、一手、权威媒体等）。",
+        "区分来源事实与推断；关键事实就近标注来源（机构/标题/链接），不要把引用只堆在末尾。",
+        "信息不足或来源互相冲突时明确说明；不要编造来源、数字或引文。",
+        "给出建议的检索词或下一步查询，方便核对。",
+        "若需要最新外部信息：写明可用的检索工具及其用法；没有联网工具时说明信息截止时间。"
+      ],
+      "skeleton": "请就…做一次资料调研。\n\n范围：…\n时间范围：…\n可信来源：…\n\n请输出：\n1. 关键发现（每条就近注明来源）\n2. 有争议或不确定之处\n3. 还缺什么信息 / 建议检索词",
+      "cards": [
+        "citations",
+        "grounding",
+        "give-an-out",
+        "long-context",
+        "assumptions",
+        "output-format",
+        "iterative-eval"
+      ]
+    },
+    {
+      "id": "creative",
+      "label": {
+        "zh": "创意",
+        "en": "Creative"
+      },
+      "summary": {
+        "zh": "起名、头脑风暴、文案创意、故事",
+        "en": "Naming, brainstorming, stories"
+      },
+      "when": {
+        "zh": "想要点子、名字、标语、故事或设计方案。",
+        "en": "Names, taglines, ideas, stories, concepts."
+      },
+      "signals": [
+        {
+          "q": "起名",
+          "w": 5
+        },
+        {
+          "q": "取名",
+          "w": 5
+        },
+        {
+          "q": "名字",
+          "w": 4
+        },
+        {
+          "q": "标题",
+          "w": 3
+        },
+        {
+          "q": "slogan",
+          "w": 5
+        },
+        {
+          "q": "标语",
+          "w": 4
+        },
+        {
+          "q": "广告语",
+          "w": 4
+        },
+        {
+          "q": "点子",
+          "w": 5
+        },
+        {
+          "q": "创意",
+          "w": 5
+        },
+        {
+          "q": "灵感",
+          "w": 4
+        },
+        {
+          "q": "头脑风暴",
+          "w": 5
+        },
+        {
+          "q": "脑暴",
+          "w": 5
+        },
+        {
+          "q": "剧情",
+          "w": 4
+        },
+        {
+          "q": "角色名",
+          "w": 4
+        },
+        {
+          "q": "海报创意",
+          "w": 4
+        },
+        {
+          "q": "设计方案",
+          "w": 3
+        },
+        {
+          "q": "brainstorm",
+          "w": 5
+        },
+        {
+          "q": "naming",
+          "w": 5
+        },
+        {
+          "q": "name ideas",
+          "w": 5
+        },
+        {
+          "q": "tagline",
+          "w": 5
+        },
+        {
+          "q": "catchy",
+          "w": 4
+        },
+        {
+          "q": "creative",
+          "w": 4
+        },
+        {
+          "q": "story idea",
+          "w": 4
+        },
+        {
+          "q": "plot",
+          "w": 3
+        }
+      ],
+      "rules": [
+        "说明用途、受众、品牌或语气调性，以及必须遵循或规避的元素。",
+        "明确产出数量、各候选的方向差异（避免同义反复）以及评选标准。",
+        "每个候选给出简短说明与可延展方向；避免陈词滥调。",
+        "如需筛选：先给候选，再推荐 top N 并说明理由。"
+      ],
+      "skeleton": "请为…提供 N 个…。\n\n用途：…\n受众：…\n调性：…\n避免：…\n\n每个候选包括：名称或点子 + 一句话说明 + 为什么适合。最后推荐 1 个并说明理由。",
+      "cards": [
+        "constraints",
+        "audience",
+        "context",
+        "examples",
+        "output-format",
+        "verbosity"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "clarity",
+      "title": {
+        "zh": "清楚直接",
+        "en": "Clear and direct"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-openai-pe",
+        "s-google-gemini",
+        "s-dair-tips"
+      ],
+      "when": "草稿含糊、太长、需要读者猜，或充满“更好/专业/简短”这类不可检验的词。",
+      "how": "用直接祈使句写清目标、交付物、数量、长度与验收标准；把模糊形容词换成可检查的数字或示例；可自问：不了解背景的同事能否照做？",
+      "skeleton": "请完成…。\n- 输出：…\n- 长度：…\n- 必须包含：…"
+    },
+    {
+      "id": "context",
+      "title": {
+        "zh": "补充背景与动机",
+        "en": "Add context and motivation"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-google-gemini",
+        "s-anthropic-metaprompt"
+      ],
+      "when": "任务依赖背景、受众或某种格式的理由；或者模型容易给出泛泛答案。",
+      "how": "在任务后补 1–3 句背景：为什么做、给谁用、后续怎么用。解释限制的原因往往比只写“禁止”更有效。",
+      "skeleton": "背景：这份…将用于…，读者是…。因此需要…"
+    },
+    {
+      "id": "structure",
+      "title": {
+        "zh": "结构化分隔",
+        "en": "Structure with headings or tags"
+      },
+      "sources": [
+        "s-openai-pe",
+        "s-anthropic-best",
+        "s-google-gemini",
+        "s-ms-learn"
+      ],
+      "when": "提示词混合了指令、背景、示例与输入数据，容易让模型混淆层次。",
+      "how": "用 Markdown 小节（如 # 任务 # 背景 # 输出格式）或一致的 XML 标签把各类内容分开；标签名简洁一致，同一提示词里只用一种风格。",
+      "skeleton": "# 任务\n…\n\n# 背景\n…\n\n# 输出格式\n…"
+    },
+    {
+      "id": "output-format",
+      "title": {
+        "zh": "指定输出格式",
+        "en": "Specify the output format"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-google-gemini",
+        "s-ms-learn",
+        "s-dair-tips",
+        "s-openai-pe"
+      ],
+      "when": "需要结构化结果（表格、列表、JSON、分段）、固定长度，或少见的排序。",
+      "how": "写清格式、长度或字数、顺序与字段；可用示例或几十字的开头提示引导格式（“输出格式：- ”）。复杂 JSON 结构可直接给出 schema 或在提示里给一个例子。",
+      "skeleton": "输出格式：…（例如：3 条要点，每条不超过 30 字）"
+    },
+    {
+      "id": "constraints",
+      "title": {
+        "zh": "明确约束与参数",
+        "en": "Define constraints and parameters"
+      },
+      "sources": [
+        "s-google-gemini",
+        "s-ms-learn",
+        "s-anthropic-metaprompt"
+      ],
+      "when": "结果容易被过度发挥，或对范围、风格、技术栈、禁止项有硬要求。",
+      "how": "写出范围、边界、必须项与禁止项、环境限制；定义含糊术语与变量。约束要少而关键，互相不冲突。",
+      "skeleton": "约束：\n- 仅使用…\n- 不超过…\n- 必须…"
+    },
+    {
+      "id": "examples",
+      "title": {
+        "zh": "给少量示例",
+        "en": "Few-shot examples"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-openai-pe",
+        "s-google-gemini",
+        "s-dair-fewshot"
+      ],
+      "when": "格式、语气或分类标准用文字难以描述清楚，或历史输出格式不稳定。",
+      "how": "给 3–5 个相关、有多样性且格式完全一致的输入→输出示例，用标签包起来让模型分清示例与真实输入。",
+      "skeleton": "<examples>\n<example>输入：…\n输出：…</example>\n…\n</examples>"
+    },
+    {
+      "id": "role-prompting",
+      "title": {
+        "zh": "设定角色与视角",
+        "en": "Assign a role"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-openai-gpt63"
+      ],
+      "when": "希望模型以某个专业身份、口吻或关注点来完成任务。",
+      "how": "用一句话设定专业角色与职责，必要时补充它应该关注的评审标准或交付物；不必堆砌头衔。",
+      "skeleton": "你是一名…，负责…。请以…的视角完成…。"
+    },
+    {
+      "id": "do-instead",
+      "title": {
+        "zh": "说“要做什么”而非“不要做什么”",
+        "en": "Say what to do, not what not to do"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-dair-tips"
+      ],
+      "when": "草稿里全是“不要啰嗦”“别用 Markdown”“不要胡说”等否定指令。",
+      "how": "把否定要求改写成对理想输出的正向描述，或直接给一个正例；例如用“请用连贯段落，每段 2–4 句”替代“不要用列表”。",
+      "skeleton": "请用连贯的段落作答，每段 2–4 句。"
+    },
+    {
+      "id": "decomposition",
+      "title": {
+        "zh": "拆分子任务与步骤",
+        "en": "Break the task into steps"
+      },
+      "sources": [
+        "s-openai-cookbook-reliability",
+        "s-ms-learn",
+        "s-dair-chaining"
+      ],
+      "when": "任务复杂、多步骤或容易顾此失彼；一次直接给最终答案容易出错。",
+      "how": "把任务拆成有序子步骤，写清每一步的输入、动作和产出；对复杂流程可先出大纲或计划再展开。",
+      "skeleton": "请按以下步骤完成：\n1. …\n2. …\n3. …\n每步给出简要结果。"
+    },
+    {
+      "id": "chain-of-thought",
+      "title": {
+        "zh": "逐步推理（看模型类型）",
+        "en": "Step-by-step reasoning (mind the model)"
+      },
+      "sources": [
+        "s-dair-cot",
+        "s-openai-cookbook-reliability",
+        "s-ms-learn",
+        "s-google-gemini"
+      ],
+      "when": "在非推理型模型上做算术、逻辑或常识推理；或希望看到推理过程便于检查。",
+      "how": "可要求“逐步推理后给出最终答案”，或少样本示例里展示中间步骤。注意：具备内部思考的推理模型通常自动推理，强行要求展示思维链可能多余；此时改为要求列出关键前提与可核查的论证要点。",
+      "skeleton": "请先列出关键前提与论证步骤，再给出最终答案。"
+    },
+    {
+      "id": "self-consistency",
+      "title": {
+        "zh": "多次独立尝试取一致",
+        "en": "Multiple attempts, consistent answer"
+      },
+      "sources": [
+        "s-dair-selfconsistency",
+        "s-openai-cookbook-reliability"
+      ],
+      "when": "答案唯一但容易算错或判断偏差的任务（数值、逻辑、分类）。",
+      "how": "让模型用不同方法独立求解 2–3 次，再比较结果并采用最一致的答案；或分多次采样调用后投票。",
+      "skeleton": "请用两种不同方法独立求解本题，比较两者结果；若不一致，指出分歧并给出你认为正确的答案与依据。"
+    },
+    {
+      "id": "give-an-out",
+      "title": {
+        "zh": "给模型“不知道”的出口",
+        "en": "Give the model an out"
+      },
+      "sources": [
+        "s-ms-learn",
+        "s-google-gemini"
+      ],
+      "when": "希望减少猜测或编造，特别是在资料问答、事实核查、检索类任务中。",
+      "how": "明确当答案不在材料中或信息不足时该怎么回答（如“未找到”或“资料未提及”），并禁止杜撰。",
+      "skeleton": "如果资料中没有明确答案，请直接回答“未找到”，不要猜测。"
+    },
+    {
+      "id": "citations",
+      "title": {
+        "zh": "就近标注来源与证据",
+        "en": "Inline sources and evidence"
+      },
+      "sources": [
+        "s-ms-learn",
+        "s-google-gemini",
+        "s-anthropic-best"
+      ],
+      "when": "事实性回答、调研、需要让读者核对依据的场合。",
+      "how": "要求在每个关键结论后就近给出引用（文档名、原文片段或链接），并让模型先摘录资料中的相关原句再回答；引用越靠近结论越能减少幻觉。",
+      "skeleton": "先在 <quote> 中摘录支持结论的原文，再写结论，并在每条事实后就近注明来源。"
+    },
+    {
+      "id": "long-context",
+      "title": {
+        "zh": "长文档：资料在前，问题在后",
+        "en": "Long context first, question last"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-google-gemini"
+      ],
+      "when": "需要把多份长文档、代码或数据交给模型再提问。",
+      "how": "把长资料放在提示词前部，用标签分隔并附上标题或来源；把具体指令、问题放在最后，并用一句过渡句衔接（“基于以上资料…”）。",
+      "skeleton": "<documents>\n<document title=\"…\">…</document>\n</documents>\n\n基于以上资料，请回答：…"
+    },
+    {
+      "id": "prompt-chaining",
+      "title": {
+        "zh": "生成→审查→改进",
+        "en": "Draft, review, refine"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-dair-chaining"
+      ],
+      "when": "需要较高质量或可检查的产出；或者模型一次生成容易遗漏要点。",
+      "how": "把工作拆成阶段：先产出初稿，再按明确标准审查并列出问题，最后据此改进；在同一个提示里也可以要求模型先自评再修订。",
+      "skeleton": "先给出…的初稿；然后逐项对照以下标准检查并列出问题；最后给出改进后的版本。\n标准：…"
+    },
+    {
+      "id": "iterative-eval",
+      "title": {
+        "zh": "定义成功标准并迭代评测",
+        "en": "Define success and iterate"
+      },
+      "sources": [
+        "s-anthropic-overview",
+        "s-openai-gpt63",
+        "s-google-gemini"
+      ],
+      "when": "准备反复调整提示词或用于生产，而不只是临时一问。",
+      "how": "在提示词里写明“什么算成功”的可检查标准；准备几个有代表性的输入（含边界情况），每次只改一处并对比结果。",
+      "skeleton": "这次输出应满足：…（可逐项检查）。请对照这些标准检查你的答案后再给出最终结果。"
+    },
+    {
+      "id": "tests-validation",
+      "title": {
+        "zh": "验收与自测",
+        "en": "Tests and validation"
+      },
+      "sources": [
+        "s-openai-gpt63",
+        "s-openai-cookbook-reliability"
+      ],
+      "when": "编码或可自动验证的任务。",
+      "how": "指定要运行的测试或检查命令、期望看到的结果，以及失败时如何报告；要求完成前自测，验证补丁确实生效，不要只凭“看起来对了”。",
+      "skeleton": "完成后请运行 `…` 并贴出结果；如失败，请说明原因并继续修复，不要声称已完成。"
+    },
+    {
+      "id": "audience",
+      "title": {
+        "zh": "明确受众与目的",
+        "en": "Name the audience and purpose"
+      },
+      "sources": [
+        "s-openai-gpt63",
+        "s-anthropic-best",
+        "s-anthropic-metaprompt"
+      ],
+      "when": "写给人看的文字：邮件、报告、科普、客户回复，或任何会因读者不同而改变写法的内容。",
+      "how": "写明读者是谁、他们已知道什么、读完应理解什么或采取什么行动；以此决定深度、用词与语气。区分帮助写作的内部背景与真正应该写给受众的内容。",
+      "skeleton": "读者：…（他们的背景：…）。读完后他们需要：…"
+    },
+    {
+      "id": "assumptions",
+      "title": {
+        "zh": "显式写出假设与未知",
+        "en": "State assumptions and unknowns"
+      },
+      "sources": [
+        "s-ms-learn",
+        "s-anthropic-best",
+        "s-google-gemini"
+      ],
+      "when": "信息不完整、结论依赖前提，或需要防止模型擅自脑补。",
+      "how": "让模型先列出所依据的假设，把缺少的信息用占位符标出，区分事实与推断；关键未知会影响结论时明确提醒。",
+      "skeleton": "已知：…\n假设：…\n未知（若影响结论请指出）：…"
+    },
+    {
+      "id": "prefill-cue",
+      "title": {
+        "zh": "用开头提示引导格式",
+        "en": "Prime the output"
+      },
+      "sources": [
+        "s-ms-learn",
+        "s-google-gemini"
+      ],
+      "when": "模型总是不按要求格式输出，或需要它直接续写某个结构。",
+      "how": "在提示词末尾给出输出开头（如“要点：\\n- ”或“一、引言”）或直接给一个期望输出的简短示例，让模型顺着格式续写；结合“只输出…”效果更稳。",
+      "skeleton": "请只输出以下格式：\n要点：\n- "
+    },
+    {
+      "id": "verbosity",
+      "title": {
+        "zh": "控制详略",
+        "en": "Control verbosity"
+      },
+      "sources": [
+        "s-anthropic-best",
+        "s-google-gemini"
+      ],
+      "when": "输出太长、太短或风格不当；或不确定模型默认会写多长。",
+      "how": "明确字数、要点数量、是否需要总结；若希望自然可读，说明使用连贯段落与适度格式，而不是简单写“简短一点”。",
+      "skeleton": "篇幅：正文不超过 300 字，用完整段落书写，不用列表与加粗。"
+    },
+    {
+      "id": "grounding",
+      "title": {
+        "zh": "以资料为准，不凭记忆补",
+        "en": "Ground answers in the provided material"
+      },
+      "sources": [
+        "s-google-gemini",
+        "s-anthropic-best",
+        "s-ms-learn"
+      ],
+      "when": "用户给了资料、数据或文档，希望回答严格基于它们。",
+      "how": "要求回答只依据提供的材料，材料里没有的就明确说没有，不要用常识或记忆补充。让回答和推理都以材料为唯一事实边界，并可要求先引用再作答。",
+      "skeleton": "只依据下方提供的材料回答；材料中没有写到的内容，请直接说明「材料未提及」，不要凭记忆或常识补充。"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Improve prompt",
+    "description": "Adds an “Improve prompt” button to the composer tool row, left of send. Rewrite mode and intensity are selected inside the result panel. Intensity is the dial for over-rewriting: Standard is the default, Light makes minimal necessary edits with a tight length budget, and Thorough fully expands. Rewrites use the current session model and inject rules and technique cards from a prompt-craft library distilled from public docs (9 principles, 8 modes, 22 technique cards, 17 sources). The comparison panel shows character counts, model, mode, intensity with its target and techniques used, and warns with the ratio when the result exceeds the target. Replace, retry or cancel, with one undo after replacing. It only edits the draft and never sends or changes sent messages.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}
