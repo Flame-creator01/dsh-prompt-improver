@@ -14,7 +14,7 @@ assert.equal(pkg.exports['./client'], './client.js')
 assert.equal(pkg.exports['./icon'], './icon.svg')
 assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
 assert.equal(pkg.dsh.client.platform, 'web')
-assert.equal(pkg.engines.dsh, '^0.3.0-rc.4')
+assert.equal(pkg.engines.dsh, '^0.3.0-rc.2')
 for (const file of pkg.files) {
   if (file.includes('*')) continue
   assert.ok(existsSync(join(ROOT, file)), `missing declared file: ${file}`)
