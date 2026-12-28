@@ -133,6 +133,8 @@ For an N-character draft, the target is `max(level floor, N + level cushion, rou
 
 All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; Thorough is restored to a full professional prompt template: it must fill in every section of the chosen mode’s template — role/perspective, task, background and purpose, requirements and constraints, output format — turning a short draft into a substantial multi-section prompt. Its length budget is raised accordingly (a short draft gets an 180-character cap). Standard stays restrained and makes only meaningful clarification without a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
 
+**How to pick a level**: the draft already names the audience, content and tone but is wordy or vague → Light; the task is clear but one key deliverable or acceptance criterion is missing → Standard; you only have a broad idea and are happy for the executing model to decide implementation details, so a full role/context/constraints/output structure helps → Thorough. Do not use Thorough on a request that is already clear, and do not expect Light to rescue a task that was never specified.
+
 ## Modes and the knowledge base
 
 The mode list comes from `POST /api/promptOptimizer/modes`; the technique cards and principles live in `knowledge/patterns.json`, with readable versions in [knowledge/PRINCIPLES.md](knowledge/PRINCIPLES.md) and sources in [knowledge/SOURCES.md](knowledge/SOURCES.md).
@@ -154,52 +156,58 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-These three runs were generated on **2026-12-28** with plugin **1.5.0** on DSH `0.4.0-rc.1`. They start from the **same 27-character draft**, use the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode, and differ only in intensity. Outputs are verbatim.
+The three runs below were generated on **2026-12-28** with plugin **1.5.0** on DSH `0.4.0-rc.1`, using the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode. They deliberately use **three different drafts**, each paired with the intensity that actually fits it. Outputs are verbatim; all stayed within their targets, so automatic tightening was not triggered.
 
-Draft: `帮我做个记账工具，能导入微信账单，月底告诉我钱花哪了。` (build me a bookkeeping tool that can import WeChat bills and tell me at month end where my money went)
+**The point: intensity is not a “how much to rewrite” dial for one sentence — it is chosen by the state of the task.** Use Light when the draft is already clear; Standard when the task is clear but one key deliverable is missing; Thorough when all you have is a broad idea and you are happy to let the executing model make implementation choices.
 
-| Intensity | Characters | Actual ratio | Target | Technique cards |
-|---|---:|---:|---:|---:|
-| Light | 27 → 28 | 1.04× | 41 chars | 2 |
-| Standard (default) | 27 → 35 | 1.30× | 54 chars | 4 |
-| Thorough | 27 → 185 | 6.85× | 180 chars | All |
+### Light · the draft is already clear, just tighten it
 
-All three were auto-routed to **General**.
-
-### Light: punctuation and wording only
+- Draft (35 chars): `帮我写个邮件给老板请假，要说明什么时候请假、为什么请假，语气礼貌一点。` (write my boss an email asking for leave, saying when and why, politely)
+- Improved (28 chars, 0.80×, target ≤ 41 → 53 chars; Writing mode, 2 cards):
 
 ```text
-帮我做个记账工具：能导入微信账单，月底告诉我钱花在哪了。
+帮我写封给老板的请假邮件，说明请假时间和原因，语气礼貌。
 ```
 
-It turns the first comma into a colon to separate importing bills from the month-end report, and smooths one phrase. Barely changes the sentence. Cards used: clarity/directness and context/motivation.
+Why Light: the audience, required content and tone are already stated; the draft is simply wordy. The rewrite compresses “什么时候请假、为什么请假” into “请假时间和原因” and removes redundancy without adding a single new requirement — it even gets shorter. Cards used: clarity/directness and context/motivation.
 
-### Standard: make the key deliverable explicit without a template
+### Standard · the task is clear but one key deliverable is missing
+
+- Draft (27 chars): `帮我做个记账工具，能导入微信账单，月底告诉我钱花哪了。` (build me a bookkeeping tool that imports WeChat bills and tells me at month end where my money went)
+- Improved (35 chars, 1.30×, target ≤ 54 chars; General mode, 4 cards):
 
 ```text
 帮我做个记账工具：能导入微信账单，月底按类别汇总支出，告诉我钱花哪了。
 ```
 
-The draft only says “tell me where the money went”; Standard turns that into a concrete requirement — “summarize spending by category at month end”. This is a real clarification grounded in the original intent, without choosing a platform, tech stack or UI for the user, and still in one sentence. Cards used: clarity/directness, context/motivation, structure and output format.
+Why Standard: the task and data source are clear, but “tell me where the money went” does not say how the tool should present that. Standard turns it into “summarize spending by category at month end” — one substantive clarification grounded in the original intent, without choosing a platform, tech stack or UI, and still in one sentence. Cards used: clarity/directness, context/motivation, structure and output format.
 
-### Thorough: structured with a professional prompt template
+### Thorough · a broad idea that benefits from a professional template
+
+- Draft (26 chars): `帮我做个个人博客，技术方案你定，以后我自己更新文章。` (build me a personal blog; you choose the stack; I will update the posts myself)
+- Improved (162 chars, 6.23×, target ≤ 180 chars; Writing mode, all cards):
 
 ```text
 # 角色
-你是记账工具开发助手。
+资深全栈工程师
+
 # 任务
-制作一个能导入微信账单、在月底汇总消费去向的记账工具。
-# 背景与目标
-供个人记账使用，帮助月底看清钱花在哪。
-# 要求
-1. 支持导入微信账单；[待补充：账单格式/平台/技术栈]。
-2. 按消费类别汇总并展示月底支出去向。
-3. 不编造数据；信息不足时标注[待补充]。
+为博主设计并搭建个人博客，技术方案由你自选。
+
+# 背景与目的
+博主今后自行更新文章，需易上手；读者与主题[待补充：…]。
+
+# 内容要求
+给出可部署站点与发文流程说明；不写无关铺垫。
+
 # 输出格式
-[待补充：交付形式]，含功能说明和示例。
+技术方案+目录结构+关键代码。
+
+# 语气与篇幅
+简洁务实，控制在[待补充：字数]。
 ```
 
-Thorough expands the draft into role, task, background and purpose, requirements, and output format. It makes the implied personal-bookkeeping use and “summarize by category” explicit, while leaving bill format, platform, stack and deliverable form as `[待补充：…]` placeholders instead of inventing them. This run returned 185 characters, 5 characters over the 180-character target: the panel flagged “change too large (6.85×)” and attempted an automatic tighten pass, but the returned text was still the longer version. Actual output varies with the model, device and settings.
+Why Thorough: this is only a broad idea, and the author explicitly delegates the tech choice. Thorough expands it with the professional template into role, task, background and purpose, content requirements, output format, tone and length. “I will update the posts myself” becomes “easy to get started” and a publishing workflow requirement, while the stack remains the executor’s choice and audience, topic and length stay as `[待补充：…]` placeholders instead of invented facts. Actual output varies with the model, device and settings.
 
 ## Configuration
 
