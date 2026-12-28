@@ -125,13 +125,13 @@ The panel tracks the character count against a target for each level, and shows 
 
 | Intensity | Behavior | Technique cards | Target length |
 |---|---|---|---|
-| **Light** | Minimal edits: clear up ambiguity and clarify the goal/scope. Keeps your original phrasing and structure without adding templates or sections. | ≤ 2 | target ≤ 1.6× original (with a short-draft floor) |
-| **Standard** (default) | Adds structure, constraints, and output format for the selected mode without turning short prompts into long templates. | ≤ 4 | target ≤ 2.2× original (with a short-draft floor) |
-| **Thorough** | Expands role, context, constraints, steps, and example skeletons. | All (6–8) | target ≤ 4× original (with a short-draft floor) |
+| **Light** | Fix grammar, ambiguity, typos and obvious repetition only; keep wording, tone and length, and return clear drafts unchanged. | 0 | target ≤ 1.4× original |
+| **Standard** (default) | Conservative editing: remove filler and tighten wording; clarify at most one essential limitation already implied by the draft. No new templates or sections. | 0 | target ≤ 1.8× original |
+| **Thorough** | Add only essential details directly supported by the original intent; no invented facts or padding. | All | target ≤ 3× original |
 
-The target is computed from the draft length with a 40-character floor, so very short drafts get a higher target than the ratio alone suggests. The panel shows the resulting target character count.
+For an N-character draft, the target is `max(16 chars — 24 for Thorough, N + 12, round(N × level ratio))`. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
 
-Start with **Light**; move to **Standard** or **Thorough** if needed. A short draft is more likely to trip the floor. Intensity preference is saved in `localStorage`.
+Light applies only the general editing rules. Standard adds just one sentence of domain focus. Only Thorough injects full mode rules, templates and technique cards. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — and returns the shorter result. Standard is the everyday default; choose Thorough when you explicitly want to work out delivery requirements. Intensity preference is saved in `localStorage`.
 
 ## Modes and the knowledge base
 
@@ -216,7 +216,7 @@ Three real runs from the current session model (`deepseek-account / deepseek-fla
 语言尽量通俗，避免堆砌术语，篇幅控制在中等长度。
 ```
 
-All three drafts are short, and the 40-character floor puts the Standard target at only 49–56 characters, so the panel flagged each result as over target (25.56×, 18.25× and 26.73× the original). These are actual runs rather than hand-polished ideal samples; try a lighter intensity or retry if you want something closer to the original. Real output varies with the model and settings.
+These three are historical runs under the old rules: the former 40-character allowance for short drafts put the Standard target at only 49–56 characters, and all three results were flagged as over target (25.56×, 18.25× and 26.73× the original). The current version tightens the rules and automatically compacts over-limit results.
 
 ## Configuration
 
@@ -253,7 +253,7 @@ By default the rewrite follows the current session model and its reasoning effor
 | Terminal says `dsh` is not recognized | The DSH Desktop CLI is not always on a terminal's PATH. Install by package name through **Plugins → Add plugin**, or invoke `resources\runtime\cli\bin\dsh.cmd` under the DSH installation directory. |
 | "Write something first" | The draft is empty. Add text and click again. |
 | "No model available" | No model is selected in the session. Pick one in the model selector. |
-| "Change is too large" | The output exceeded the intensity target. Step down the intensity or shorten the draft; short drafts trip the floor easily. |
+| "Change is too large" | The first result exceeded the target, one automatic tighten pass was attempted, and the returned shorter result is still over the limit. Try a lighter level or retry; the model can still exceed the soft length target. |
 | "Rewrite timed out" | Waiting exceeded `timeoutMs`. Retry later or raise that value in the config. |
 | "Draft changed" | The composer text changed while the panel was open. You are warned before replacing so you don't overwrite it. |
 | Missing placeholder warning | A `{{name}}` placeholder from the draft is gone in the output. The panel only warns; you decide whether to replace. |

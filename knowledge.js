@@ -176,18 +176,27 @@ export function knowledgeStats() {
  * 拼出本次改写的系统提示：通用规则 + 模式规则 + 技巧卡（每张卡的“怎么做”）。
  * @param {{ mode: any, cards: any[] }} plan
  * @param {string} basePrompt 通用改写规则（来自 index.js 的 SYSTEM_PROMPT）
+ * @param {{ modeGuidance?: 'none' | 'focus' | 'full' }} [options]
+ *   full：完整模式规则与骨架（深化）；focus：只给一句领域方向（标准）；none：不注入模式指导（轻改）。
+ *   默认 full，保持直接调用时的原有行为。
  */
-export function buildSystemPrompt(plan, basePrompt) {
+export function buildSystemPrompt(plan, basePrompt, options = {}) {
   const { mode, cards } = plan
+  const modeGuidance = options.modeGuidance ?? 'full'
   const parts = [String(basePrompt ?? '')]
-  if (mode) {
+  if (mode && modeGuidance !== 'none') {
     parts.push('')
     parts.push(`【本次改写模式】${mode.label?.zh || mode.id}（${mode.id}）`)
-    parts.push('这个模式的要求（在不违背上面通用规则的前提下优先遵守）：')
-    for (const rule of mode.rules || []) parts.push(`- ${rule}`)
-    if (mode.skeleton) {
-      parts.push('可参考的结构骨架（按草稿意图选用，不要机械照抄）：')
-      parts.push(mode.skeleton)
+    if (modeGuidance === 'full') {
+      parts.push('这个模式的要求（在不违背上面通用规则的前提下优先遵守）：')
+      for (const rule of mode.rules || []) parts.push(`- ${rule}`)
+      if (mode.skeleton) {
+        parts.push('可参考的结构骨架（仅当原稿确实需要这种结构时使用，不要机械照抄）：')
+        parts.push(mode.skeleton)
+      }
+    } else {
+      parts.push('仅作为表达侧重的参考方向；不要把该领域所有要素都加进草稿：')
+      parts.push(`- ${mode.summary?.zh || mode.summary || mode.when?.zh || mode.when || ''}`)
     }
   }
   const cardList = (cards || []).filter(Boolean)
