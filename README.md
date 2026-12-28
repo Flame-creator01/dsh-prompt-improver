@@ -37,7 +37,7 @@
 ## 它能做什么
 
 - 在输入框工具行（发送键左侧）加一枚按钮，点开后是一个「原文 / 优化后」对比面板。
-- 改写由当前会话的模型完成，按所选模式与强度注入一份本地资料库里的规则和技巧卡。资料库包含 9 条原则、8 个模式、22 张技巧卡、17 个来源，全部离线存放在 `knowledge/`。
+- 改写由当前会话的模型完成，按所选模式与强度注入一份本地资料库里的规则和技巧卡。资料库包含 12 条原则、8 个模式、27 张技巧卡、22 个来源，全部离线存放在 `knowledge/`；每个来源都标明许可与授权范围，新增来源只收录许可明确、允许整理再使用的资料。
 - 面板会显示字数变化、所用模型、模式、强度、目标字数和用到的技巧卡；超出目标时提示改动偏大并显示实际倍率。
 - 确认后可一键把结果写回输入框，并支持一次撤销；也可重试、取消。草稿不会被自动发送，改写请求不进入对话历史。
 
@@ -135,7 +135,7 @@ dsh plugin --profile desktop remove @flame-creator01/dsh-prompt-improver   # 卸
 
 ## 改写模式与资料库
 
-模式列表由 Host 的 `POST /api/promptOptimizer/modes` 返回；技巧卡和原则存放在 `knowledge/patterns.json`，阅读版见 [knowledge/PRINCIPLES.md](knowledge/PRINCIPLES.md)，出处见 [knowledge/SOURCES.md](knowledge/SOURCES.md)。
+模式列表由 Host 的 `POST /api/promptOptimizer/modes` 返回；技巧卡和原则存放在 `knowledge/patterns.json`，阅读版见 [knowledge/PRINCIPLES.md](knowledge/PRINCIPLES.md)，来源、许可证据与授权范围见 [knowledge/SOURCES.md](knowledge/SOURCES.md)。
 
 | 模式 | 适用场景 |
 |---|---|

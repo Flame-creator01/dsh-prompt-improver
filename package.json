@@ -1,11 +1,11 @@
 {
   "name": "@flame-creator01/dsh-prompt-improver",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "MIT",
   "private": true,
   "type": "module",
   "author": "Flame-creator01",
-  "description": "优化提示词：输入框工具行的「优化提示词」按钮与改写模式选择器，附带一份从公开资料整理的提示词资料库（9 条原则、8 个模式、22 张技巧卡、17 个来源）；用会话当前模型把草稿改写得更清晰完整，可对比、可撤销，不自动发送、不修改历史消息。",
+  "description": "优化提示词：输入框工具行的「优化提示词」按钮与改写模式选择器，附带一份从公开资料整理的提示词资料库（12 条原则、8 个模式、27 张技巧卡、22 个来源，逐项标注许可与授权范围）；用会话当前模型把草稿改写得更清晰完整，可对比、可撤销，不自动发送、不修改历史消息。",
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
