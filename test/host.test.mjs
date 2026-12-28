@@ -649,13 +649,17 @@ function mk(config, { agent, selection } = {}) {
   assert.ok(deep.mode.cards.length >= 6, '深化使用该模式全部技巧卡')
   assert.match(calls[3][1].system, /本次改写强度：深化/)
   assert.match(calls[3][1].system, /这个模式的要求/)
-  assert.match(calls[3][1].system, /可参考的结构骨架/)
+  assert.match(calls[3][1].system, /【专业提示词模板】/)
+  assert.match(calls[3][1].system, /# 角色/)
+  assert.match(calls[3][1].system, /# 任务/)
+  assert.match(calls[3][1].system, /# 语气与篇幅/)
+  assert.match(calls[3][1].system, /# 内容要求/)
   assert.match(calls[3][1].system, /本次选用的技巧卡/)
-  assert.match(calls[3][1].system, /深化档明确要求实质细化/)
-  assert.match(calls[3][1].system, /至少补足 2–3 个与当前任务直接相关的维度/)
-  assert.match(calls[3][1].system, /只改同义词、只调语气或长度几乎不变，都不算完成深化/)
-  assert.equal(deep.metrics.targetMaxChars, 36)
-  assert.match(calls[3][1].system, /硬性上限：不超过 36 个字符/)
+  assert.match(calls[3][1].system, /深化档：按专业提示词模板改写/)
+  assert.match(calls[3][1].system, /必须按上方「专业提示词模板」的各个分节输出/)
+  assert.match(calls[3][1].system, /只换同义词、只调语气或保留原句结构，都不算完成深化/)
+  assert.equal(deep.metrics.targetMaxChars, 180)
+  assert.match(calls[3][1].system, /硬性上限：不超过 180 个字符/)
 
   // 默认 standard；未知强度回退 standard
   const std = await svc.optimize('帮我写个周报', 's1', 'writing')
@@ -679,10 +683,10 @@ function mk(config, { agent, selection } = {}) {
   // 短稿不再套 +40 字的大下限；长稿才由倍率主导。
   assert.equal(targetCharsFor(9, 'light'), 20)
   assert.equal(targetCharsFor(9, 'standard'), 25)
-  assert.equal(targetCharsFor(9, 'deep'), 36)
+  assert.equal(targetCharsFor(9, 'deep'), 180)
   assert.equal(targetCharsFor(100, 'light'), 150)
   assert.equal(targetCharsFor(100, 'standard'), 200)
-  assert.equal(targetCharsFor(100, 'deep'), 350)
+  assert.equal(targetCharsFor(100, 'deep'), 500)
 }
 
 {

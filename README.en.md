@@ -127,11 +127,11 @@ The panel tracks the character count against a target for each level, and shows 
 |---|---|---|---|
 | **Light** | Light polish and disambiguation: fix grammar, typos, repetition and vague wording while keeping the original phrasing and length; return clear drafts unchanged. | Up to 2 | target ≤ 1.5× original |
 | **Standard** (default) | Meaningful but restrained improvement: make the implied deliverable, desired effect or necessary limits explicit; invent nothing and add no template or full skeleton. | Up to 4 | target ≤ 2.0× original |
-| **Thorough** | Add only intent-supported detail, constraints, deliverables and checks as useful; enable full mode rules, skeleton and all technique cards while still forbidding invention and padding. | All | target ≤ 3.5× original |
+| **Thorough** | **Restructure with a professional prompt template**: role, task, background/audience, requirements and constraints, output format, plus the mode’s validation, teaching or research sections. Enable full rules, template and all cards; forbid invention and unrelated padding. | All | target ≤ 5× original |
 
-For an N-character draft, the target is `max(level floor, N + level cushion, round(N × level ratio))`: Light has a 20-character floor and +8 cushion; Standard 24 and +16; Thorough 36 and +24. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
+For an N-character draft, the target is `max(level floor, N + level cushion, round(N × level ratio))`: Light has a 20-character floor and +8 cushion; Standard 24 and +16; Thorough 180 and +100. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
 
-All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; only Thorough enables the full rules, skeleton and all cards. Standard makes substantive clarifications (for example, an implied purpose or desired outcome) but stays faithful, short and precise instead of turning a short request into a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
+All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; Thorough is restored to a full professional prompt template: it must fill in every section of the chosen mode’s template — role/perspective, task, background and purpose, requirements and constraints, output format — turning a short draft into a substantial multi-section prompt. Its length budget is raised accordingly (a short draft gets an 180-character cap). Standard stays restrained and makes only meaningful clarification without a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
 
 ## Modes and the knowledge base
 
@@ -154,7 +154,7 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-v1.4.1 recalibrates the intensity levels: Standard restores mode rules and technique cards and allows necessary clarification grounded in the draft; Thorough now explicitly requires adding 2–3 relevant dimensions, and changing only synonyms or tone does not count as Thorough. The overly conservative examples have been removed; fresh real-model examples will replace this note after retesting.
+v1.5.0 upgrades Thorough to professional-template rewriting with structured role, task, background, requirements and output format, and raises its length budget; Standard keeps making restrained substantive clarifications. The overly conservative examples have been removed; fresh real-model examples will replace this note after retesting.
 
 ## Configuration
 

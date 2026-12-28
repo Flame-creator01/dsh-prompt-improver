@@ -92,7 +92,7 @@ window.__ModuleLoader__.load({
         intensities: {
           light: { label: '轻改', summary: '轻度润色与消歧，尽量保留原句和篇幅' },
           standard: { label: '标准', summary: '忠于原句，补清关键意图与必要限定（默认）' },
-          deep: { label: '深化', summary: '按需补充关键细节、约束与交付要求' },
+          deep: { label: '深化', summary: '按专业提示词模板补全角色、背景、要求与输出格式' },
         },
         modes: {
           auto: { label: '自动', summary: '按草稿意图自动选择最合适的模式' },
@@ -171,7 +171,7 @@ window.__ModuleLoader__.load({
         intensities: {
           light: { label: 'Light', summary: 'Light polish and disambiguation; keep wording and length close to the original' },
           standard: { label: 'Standard', summary: 'Faithful editing that clarifies key intent and essential limits (default)' },
-          deep: { label: 'Thorough', summary: 'Add relevant detail, constraints and delivery requirements when useful' },
+          deep: { label: 'Thorough', summary: 'Rewrite with a professional prompt template: role, context, requirements and output format' },
         },
         modes: {
           auto: { label: 'Auto', summary: 'Pick the best mode from the draft' },
