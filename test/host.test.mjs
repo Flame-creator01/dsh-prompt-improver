@@ -521,12 +521,20 @@ function mk(config, { agent, selection } = {}) {
     ['帮我权衡一下这两个方案的利弊', 'analysis'],
     ['查一下 2026 年最新的人工智能监管政策，要来源', 'research'],
     ['给这个产品起 20 个名字', 'creative'],
+    ['Please write a polite email to my professor.', 'writing'],
+    ['Rewrite my cover letter: Python, JavaScript, Vue, API, SQL', 'writing'],
+    ['帮我润色这段 Python 代码的报错信息', 'writing'],
+    ['Debugging two functions in this PR', 'coding'],
   ]
   for (const [draft, expected] of cases) {
     assert.equal(routeMode(draft).modeId, expected, `路由「${draft}」`)
   }
   // 没有信号 -> general
   assert.equal(routeMode('把这段英文翻译成中文').modeId, 'general')
+  // 英文按整词匹配：pr 不能从 process / product / professor 里误命中
+  const noCodingHits = 'A private project process for a product team and a professor.'
+  assert.deepEqual(routeMode(noCodingHits).scores.find(s => s.id === 'coding').hits, [])
+  assert.ok(routeMode('Debugging functions in a PR').scores.find(s => s.id === 'coding').hits.includes('debug'))
   // 未知模式回退 auto；显式模式不经路由
   assert.equal(normalizeModeId('nope'), 'auto')
   assert.equal(normalizeModeId(undefined), 'auto')
