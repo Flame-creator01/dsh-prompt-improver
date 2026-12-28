@@ -37,7 +37,7 @@ Adds an **✨ Improve prompt** button to the DeepSeek Harness composer. Write a 
 ## What it does
 
 - Adds one button to the composer tool row, left of send; clicking opens an Original / Improved comparison panel.
-- Rewrites with the current session model, injecting rules and technique cards from a local knowledge base: 9 principles, 8 modes, 22 technique cards and 17 sources, all shipped offline in `knowledge/`.
+- Rewrites with the current session model, injecting rules and technique cards from a local knowledge base: 12 principles, 8 modes, 27 technique cards and 22 sources, all shipped offline in `knowledge/`. Every source records its license and scope; new sources are added only when the license clearly permits summarising and reuse.
 - The panel shows character counts, model, mode, intensity, target length and the techniques used; when the result exceeds the target it flags the change and shows the actual ratio.
 - Confirm to write the result back with one undo available; or retry, or cancel. The draft is never auto-sent and the rewrite never enters conversation history.
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-28",
   "name": "prompt-craft-knowledge",
   "description": "优化提示词插件的知识库：提示工程原则、改写模式与技巧卡片。所有条目均由公开资料整理并标注来源（见 sources）。",
   "principles": [
@@ -123,6 +123,44 @@
         "s-prompts-chat",
         "s-anthropic-overview"
       ]
+    },
+    {
+      "id": "persona",
+      "title": {
+        "zh": "给模型合适的角色或视角",
+        "en": "Give the model a role or perspective"
+      },
+      "summary": "需要特定专业视角或表达口吻时，用清晰的角色设定帮助模型聚焦；角色是提示词的一部分，不能替代具体任务、事实与约束。",
+      "sources": [
+        "s-gemini-cookbook-prompting",
+        "s-openai-cookbook-practical",
+        "s-ms-genai-fundamentals"
+      ]
+    },
+    {
+      "id": "decompose",
+      "title": {
+        "zh": "复杂问题拆小，再由易到难求解",
+        "en": "Break hard problems into easier steps"
+      },
+      "summary": "把多步任务拆成可检查的子问题或子步骤；需要时从更简单的先导问题开始，再把每一步的结果带入下一步，最后综合出答案。",
+      "sources": [
+        "s-ms-genai-advanced",
+        "s-openai-cookbook-reliability",
+        "s-dair-chaining"
+      ]
+    },
+    {
+      "id": "refine",
+      "title": {
+        "zh": "先出初稿，再按标准自评修订",
+        "en": "Draft, critique, then revise"
+      },
+      "summary": "对质量要求较高的产出，先按标准审查初稿或给出反馈，再根据不足修订；把检查标准写清楚，避免只做没有依据的空泛夸奖。",
+      "sources": [
+        "s-ms-genai-advanced",
+        "s-gemini-cookbook-prompting"
+      ]
     }
   ],
   "sources": [
@@ -132,7 +170,10 @@
       "title": "Prompt engineering — OpenAI API Docs",
       "url": "https://platform.openai.com/docs/guides/prompt-engineering",
       "retrieved": "2026-12-14",
-      "note": "Markdown 版抓自同路径 .md；要点：消息角色、# Identity/# Instructions/# Examples 结构、范例与上下文。文档版权归 OpenAI，此处仅作摘要引用。"
+      "note": "Markdown 版抓自同路径 .md；要点：消息角色、# Identity/# Instructions/# Examples 结构、范例与上下文。文档版权归 OpenAI，此处仅作摘要引用。",
+      "license": "未核实到开放许可（版权归 OpenAI 所有）",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "licenseScope": "官方文档页未见到 MIT、CC 等开放复用许可声明；遵照“原有资料不删”保留既有条目，仅保留链接与高度概括的原创要点，不复制正文，不作为新增摘录来源。"
     },
     {
       "id": "s-openai-cookbook-reliability",
@@ -140,7 +181,10 @@
       "title": "Techniques to improve reliability",
       "url": "https://cookbook.openai.com/articles/techniques_to_improve_reliability",
       "retrieved": "2026-12-14",
-      "note": "仓库许可 MIT（openai/openai-cookbook）。要点：拆分复杂任务、先推理再作答、自洽性多次采样。"
+      "note": "仓库许可 MIT（openai/openai-cookbook）。要点：拆分复杂任务、先推理再作答、自洽性多次采样。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/openai/openai-cookbook/blob/main/LICENSE",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2025 OpenAI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-openai-gpt63",
@@ -148,7 +192,10 @@
       "title": "Using GPT-6.3 — Prompting best practices",
       "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices",
       "retrieved": "2026-12-14",
-      "note": "要点：编码的任务定义/测试验证/Markdown 规范；为他人写作时交代受众与目的；定义可判定的完成标准；迭代评测。原文为 Codex 场景下的系统提示词片段，这里只提炼其中可迁移的通用写法。"
+      "note": "要点：编码的任务定义/测试验证/Markdown 规范；为他人写作时交代受众与目的；定义可判定的完成标准；迭代评测。原文为 Codex 场景下的系统提示词片段，这里只提炼其中可迁移的通用写法。",
+      "license": "未核实到开放许可（版权归 OpenAI 所有）",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "licenseScope": "官方文档页未见到 MIT、CC 等开放复用许可声明；遵照“原有资料不删”保留既有条目，仅保留链接与高度概括的原创要点，不复制正文，不作为新增摘录来源。"
     },
     {
       "id": "s-anthropic-best",
@@ -156,7 +203,10 @@
       "title": "Prompting best practices — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
       "retrieved": "2026-12-14",
-      "note": "Markdown 版抓自同路径 .md。要点：清楚直接、补充动机、3–5 个相关多样示例、XML 标签、角色、长文放前问题放后、正向格式指示、迭代与评测。"
+      "note": "Markdown 版抓自同路径 .md。要点：清楚直接、补充动机、3–5 个相关多样示例、XML 标签、角色、长文放前问题放后、正向格式指示、迭代与评测。",
+      "license": "未核实到开放许可（版权归 Anthropic 所有）",
+      "licenseUrl": "https://www.anthropic.com/legal/commercial-terms",
+      "licenseScope": "官方文档页未见到 MIT、CC 等开放复用许可声明；遵照“原有资料不删”保留既有条目，仅保留链接与高度概括的原创要点，不复制正文，不作为新增摘录来源。"
     },
     {
       "id": "s-anthropic-overview",
@@ -164,7 +214,10 @@
       "title": "Prompt engineering overview — Claude Platform Docs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
       "retrieved": "2026-12-14",
-      "note": "要点：开始改写前应有成功标准与可测试的方法。"
+      "note": "要点：开始改写前应有成功标准与可测试的方法。",
+      "license": "未核实到开放许可（版权归 Anthropic 所有）",
+      "licenseUrl": "https://www.anthropic.com/legal/commercial-terms",
+      "licenseScope": "官方文档页未见到 MIT、CC 等开放复用许可声明；遵照“原有资料不删”保留既有条目，仅保留链接与高度概括的原创要点，不复制正文，不作为新增摘录来源。"
     },
     {
       "id": "s-anthropic-metaprompt",
@@ -172,7 +225,10 @@
       "title": "Metaprompt",
       "url": "https://github.com/anthropics/claude-cookbooks/blob/main/misc/metaprompt.ipynb",
       "retrieved": "2026-12-14",
-      "note": "要点：先明确任务与输入变量再写提示词；示例展示了带规则、角色、输出结构与引用的提示词写法。仓库许可见 claude-cookbooks/LICENSE。"
+      "note": "要点：先明确任务与输入变量再写提示词；示例展示了带规则、角色、输出结构与引用的提示词写法。仓库许可见 claude-cookbooks/LICENSE。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/anthropics/claude-cookbooks/blob/main/LICENSE",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2023 Anthropic。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-google-gemini",
@@ -180,7 +236,10 @@
       "title": "Prompt design strategies — Gemini API",
       "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies",
       "retrieved": "2026-12-14",
-      "note": "要点：清楚具体的指令、约束、输出格式、零样本/少样本、加背景、结构一致；推理模型通常自动内部思考。"
+      "note": "要点：清楚具体的指令、约束、输出格式、零样本/少样本、加背景、结构一致；推理模型通常自动内部思考。",
+      "license": "未能核实到开放许可（版权归 Google 所有）",
+      "licenseUrl": "https://ai.google.dev/gemini-api/terms",
+      "licenseScope": "本次核验未能确认该官方页面提供可复用内容的开放许可证；遵照“原有资料不删”保留既有条目，仅保留链接与高度概括的原创要点，不复制正文，不作为新增摘录来源。"
     },
     {
       "id": "s-ms-learn",
@@ -188,7 +247,10 @@
       "title": "Prompt engineering techniques — Microsoft Foundry",
       "url": "https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/prompt-engineering",
       "retrieved": "2026-12-14",
-      "note": "要点：指令前置与首尾呼应、用语法/分隔符、拆解任务、给出结构、引用与依据、给模型“不知道”的出口、CoT 仅适用于非推理模型。"
+      "note": "要点：指令前置与首尾呼应、用语法/分隔符、拆解任务、给出结构、引用与依据、给模型“不知道”的出口、CoT 仅适用于非推理模型。",
+      "license": "未声明开放许可（Microsoft Learn 使用条款，版权保留）",
+      "licenseUrl": "https://learn.microsoft.com/en-us/legal/termsofuse",
+      "licenseScope": "页面页脚只列出 Microsoft Learn 使用条款与版权声明，未见 CC 等开放复用许可；遵照“原有资料不删”保留既有条目，仅保留链接与高度概括的原创要点，不复制正文，不作为新增摘录来源。"
     },
     {
       "id": "s-dair-tips",
@@ -196,7 +258,10 @@
       "title": "General Tips for Designing Prompts",
       "url": "https://www.promptingguide.ai/introduction/tips",
       "retrieved": "2026-12-14",
-      "note": "要点：从简开始迭代、指令明确具体、避免含糊、说“要做什么”而非“不要做什么”。仓库许可 MIT。"
+      "note": "要点：从简开始迭代、指令明确具体、避免含糊、说“要做什么”而非“不要做什么”。仓库许可 MIT。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/LICENSE.md",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2022 DAIR.AI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-dair-zeroshot",
@@ -204,7 +269,10 @@
       "title": "Zero-Shot Prompting",
       "url": "https://www.promptingguide.ai/techniques/zeroshot",
       "retrieved": "2026-12-14",
-      "note": "不给示例、直接下指令；零样本不够时改用少样本。"
+      "note": "不给示例、直接下指令；零样本不够时改用少样本。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/LICENSE.md",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2022 DAIR.AI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-dair-fewshot",
@@ -212,7 +280,10 @@
       "title": "Few-Shot Prompting",
       "url": "https://www.promptingguide.ai/techniques/fewshot",
       "retrieved": "2026-12-14",
-      "note": "要点：用示例让模型在上下文中学习；标签空间、输入分布与示例格式都重要。"
+      "note": "要点：用示例让模型在上下文中学习；标签空间、输入分布与示例格式都重要。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/LICENSE.md",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2022 DAIR.AI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-dair-cot",
@@ -220,7 +291,10 @@
       "title": "Chain-of-Thought Prompting",
       "url": "https://www.promptingguide.ai/techniques/cot",
       "retrieved": "2026-12-14",
-      "note": "要点：Wei et al. 2022 的少样本思维链；Kojima et al. 2022 的零样本 CoT（Let's think step by step）。"
+      "note": "要点：Wei et al. 2022 的少样本思维链；Kojima et al. 2022 的零样本 CoT（Let's think step by step）。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/LICENSE.md",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2022 DAIR.AI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-dair-selfconsistency",
@@ -228,7 +302,10 @@
       "title": "Self-Consistency",
       "url": "https://www.promptingguide.ai/techniques/consistency",
       "retrieved": "2026-12-14",
-      "note": "要点：采样多条推理路径再取最一致的答案（Wang et al. 2022）。"
+      "note": "要点：采样多条推理路径再取最一致的答案（Wang et al. 2022）。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/LICENSE.md",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2022 DAIR.AI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-dair-chaining",
@@ -236,7 +313,10 @@
       "title": "Prompt Chaining",
       "url": "https://www.promptingguide.ai/techniques/prompt_chaining",
       "retrieved": "2026-12-14",
-      "note": "要点：把复杂任务拆成子任务，上一步输出作为下一步输入，提高可控性与可调试性。"
+      "note": "要点：把复杂任务拆成子任务，上一步输出作为下一步输入，提高可控性与可调试性。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/LICENSE.md",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2022 DAIR.AI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-dair-react",
@@ -244,7 +324,10 @@
       "title": "ReAct Prompting",
       "url": "https://www.promptingguide.ai/techniques/react",
       "retrieved": "2026-12-14",
-      "note": "Yao et al. 2022：推理与行动交错，借助外部工具获取信息。"
+      "note": "Yao et al. 2022：推理与行动交错，借助外部工具获取信息。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/LICENSE.md",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2022 DAIR.AI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-fabric",
@@ -252,7 +335,10 @@
       "title": "Fabric — Patterns for AI (README)",
       "url": "https://github.com/danielmiessler/fabric",
       "retrieved": "2026-12-14",
-      "note": "理念：把问题拆成小份，用可复用的「Patterns」逐个处理；把好用的提示词沉淀为可管理、可复用的模式。仓库许可 MIT。"
+      "note": "理念：把问题拆成小份，用可复用的「Patterns」逐个处理；把好用的提示词沉淀为可管理、可复用的模式。仓库许可 MIT。",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/danielmiessler/fabric/blob/main/LICENSE",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2012-2024 Scott Chacon and others。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。"
     },
     {
       "id": "s-prompts-chat",
@@ -260,7 +346,65 @@
       "title": "prompts.chat — open-source prompt library",
       "url": "https://github.com/f/prompts.chat",
       "retrieved": "2026-12-14",
-      "note": "社区提示词库，展示了「角色 + 任务 + 约束 + 输出格式」的常见模板形态，用来印证本库的模式化做法；未直接复制其提示词正文。"
+      "note": "社区提示词库，展示了「角色 + 任务 + 约束 + 输出格式」的常见模板形态，用来印证本库的模式化做法；未直接复制其提示词正文。",
+      "license": "CC0-1.0（提示词内容）；MIT（源码与站点原创内容）",
+      "licenseUrl": "https://github.com/f/prompts.chat/blob/main/LICENSE",
+      "licenseScope": "双重许可：源码、配置与站点原创内容（包括 src/content/book/）为 MIT；prompts.csv、PROMPTS.md 及用户提交的提示词文本为 CC0 1.0 公有领域贡献。本库仅参考公开的常见模板形态，未复制其提示词正文。"
+    },
+    {
+      "id": "s-openai-cookbook-practical",
+      "org": "OpenAI Cookbook",
+      "title": "ChatGPT Enterprise: Practical prompt engineering for everyday work",
+      "url": "https://github.com/openai/openai-cookbook/blob/main/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide.md",
+      "retrieved": "2026-12-28",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/openai/openai-cookbook/blob/main/LICENSE",
+      "licenseScope": "MIT；版权声明：Copyright (c) 2025 OpenAI。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。",
+      "note": "核验时仓库根许可证为 MIT（openai/openai-cookbook）。要点：把任务写成 Context、Instructions、Additional info / Constraints 三部分；先界定问题范围再写指令；解释清楚、给示例与明确输出要求；可用元提示让模型帮忙打磨提示词，并通过验证提高准确性。"
+    },
+    {
+      "id": "s-brex-guide",
+      "org": "Brex · Prompt Engineering Guide",
+      "title": "Brex's Prompt Engineering Guide",
+      "url": "https://github.com/brexhq/prompt-engineering",
+      "retrieved": "2026-12-28",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/brexhq/prompt-engineering/blob/main/LICENSE",
+      "licenseScope": "MIT 许可证（保留原版权与许可声明）；允许使用、复制、修改、合并、发布、分发、再许可及销售。本库仅提炼方法并原创改写，不复制原文。",
+      "note": "核验时仓库根许可证为 MIT（brexhq/prompt-engineering）。要点：把资料嵌入提示词可用简单列表、Markdown 表格、JSON、自由文本或嵌套结构；要求引用来源；为程序消费约束输出；用思维链与分隔符让最终答案便于提取。"
+    },
+    {
+      "id": "s-ms-genai-fundamentals",
+      "org": "Microsoft · Generative AI for Beginners",
+      "title": "Prompt Engineering Fundamentals",
+      "url": "https://github.com/microsoft/generative-ai-for-beginners/blob/main/04-prompt-engineering-fundamentals/README.md",
+      "retrieved": "2026-12-28",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/microsoft/generative-ai-for-beginners/blob/main/LICENSE",
+      "licenseScope": "MIT；Copyright (c) Microsoft Corporation。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。",
+      "note": "核验时仓库根许可证为 MIT（Microsoft）。要点：提示词由指令、主要内容和辅助内容构成；用示例、开头提示与可复用模板；系统消息提供上下文；把指令与资料分开，具体说明上下文、长度、格式和风格，必要时给模型“不知道”的出口，反复实验并按模型验证。"
+    },
+    {
+      "id": "s-ms-genai-advanced",
+      "org": "Microsoft · Generative AI for Beginners",
+      "title": "Creating Advanced prompts",
+      "url": "https://github.com/microsoft/generative-ai-for-beginners/blob/main/05-advanced-prompts/README.md",
+      "retrieved": "2026-12-28",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/microsoft/generative-ai-for-beginners/blob/main/LICENSE",
+      "licenseScope": "MIT；Copyright (c) Microsoft Corporation。MIT 许可证（保留原版权与许可声明）。允许使用、复制、修改、合并、发布、分发、再许可及销售；本库仅提炼方法并原创改写，不复制原文。",
+      "note": "核验时仓库根许可证为 MIT（Microsoft）。要点：零样本与少样本、思维链、生成相关知识、由易到难（least-to-most）、自评修订（self-refine）、苏格拉底式追问（maieutic）、用温度调节输出多样性；好做法包括清晰指令、提供参考、拆解任务、控制温度、检查结果。"
+    },
+    {
+      "id": "s-gemini-cookbook-prompting",
+      "org": "Google · Gemini Cookbook",
+      "title": "Prompting Examples（提示词技巧示例）",
+      "url": "https://github.com/google-gemini/cookbook/tree/main/examples/prompting",
+      "retrieved": "2026-12-28",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/google-gemini/cookbook/blob/main/LICENSE",
+      "licenseScope": "Apache License 2.0；允许为任何目的使用、复制、修改和分发，须保留版权、许可及 NOTICE（如有），修改需标注，并包含专利授权条款。本库仅提炼方法并原创改写，不复制原文或代码。",
+      "note": "核验时仓库根许可证为 Apache-2.0（google-gemini/cookbook）。带标题的提示词示例集合，涵盖：用前缀组织输出、补充上下文、角色提示、自问自答、思维链、少样本与零样本、提供基础案例、基础评估、代码生成与审查；通用建议是持续实验和迭代。"
     }
   ],
   "modes": [
@@ -312,7 +456,10 @@
         "constraints",
         "do-instead",
         "give-an-out",
-        "iterative-eval"
+        "iterative-eval",
+        "role-prompting",
+        "structured-input",
+        "self-refine"
       ]
     },
     {
@@ -458,7 +605,10 @@
         "tests-validation",
         "output-format",
         "examples",
-        "clarity"
+        "clarity",
+        "structured-input",
+        "self-refine",
+        "machine-readable-output"
       ]
     },
     {
@@ -570,7 +720,8 @@
         "do-instead",
         "verbosity",
         "clarity",
-        "examples"
+        "examples",
+        "self-refine"
       ]
     },
     {
@@ -768,7 +919,10 @@
         "give-an-out",
         "citations",
         "self-consistency",
-        "chain-of-thought"
+        "chain-of-thought",
+        "least-to-most",
+        "structured-input",
+        "machine-readable-output"
       ]
     },
     {
@@ -928,7 +1082,10 @@
         "examples",
         "output-format",
         "decomposition",
-        "assumptions"
+        "assumptions",
+        "generated-knowledge",
+        "least-to-most",
+        "self-refine"
       ]
     },
     {
@@ -1086,7 +1243,10 @@
         "long-context",
         "assumptions",
         "output-format",
-        "iterative-eval"
+        "iterative-eval",
+        "generated-knowledge",
+        "structured-input",
+        "machine-readable-output"
       ]
     },
     {
@@ -1214,7 +1374,9 @@
         "context",
         "examples",
         "output-format",
-        "verbosity"
+        "verbosity",
+        "generated-knowledge",
+        "self-refine"
       ]
     }
   ],
@@ -1545,6 +1707,74 @@
       "when": "用户给了资料、数据或文档，希望回答严格基于它们。",
       "how": "要求回答只依据提供的材料，材料里没有的就明确说没有，不要用常识或记忆补充。让回答和推理都以材料为唯一事实边界，并可要求先引用再作答。",
       "skeleton": "只依据下方提供的材料回答；材料中没有写到的内容，请直接说明「材料未提及」，不要凭记忆或常识补充。"
+    },
+    {
+      "id": "least-to-most",
+      "title": {
+        "zh": "由易到难拆解子问题",
+        "en": "Least-to-most: easier subproblems first"
+      },
+      "sources": [
+        "s-ms-genai-advanced"
+      ],
+      "when": "问题较复杂，可以拆成前后依赖的小问题，或模型直接作答容易漏掉推理步骤。",
+      "how": "先把大问题拆成由易到难的子问题，解决较容易的先导问题，再把前面得到的答案带入后续问题，逐步解决原问题。",
+      "skeleton": "请把下面的问题拆成由易到难的子问题：…\n先回答较简单的子问题，再基于前面的答案逐步回答后续问题，最后给出原问题的结论。"
+    },
+    {
+      "id": "generated-knowledge",
+      "title": {
+        "zh": "先列出相关知识再作答",
+        "en": "Generate relevant knowledge first"
+      },
+      "sources": [
+        "s-ms-genai-advanced"
+      ],
+      "when": "回答依赖背景知识、专业概念或领域事实，直接作答容易空泛或遗漏要点。",
+      "how": "先让模型列出回答问题所需的相关事实、概念和依据，再基于这些内容作答；不确定的信息明确标注，不要把生成的知识当作已验证事实。",
+      "skeleton": "先列出回答下面问题需要的关键知识与事实依据：…\n不确定之处请标注。\n然后仅基于上述内容回答问题：…"
+    },
+    {
+      "id": "self-refine",
+      "title": {
+        "zh": "自评再修订",
+        "en": "Self-refine: critique then revise"
+      },
+      "sources": [
+        "s-ms-genai-advanced",
+        "s-gemini-cookbook-prompting"
+      ],
+      "when": "产出需要较高的准确性、完整性或表达质量，值得按标准多检查一遍。",
+      "how": "先给出初稿，再按明确的检查标准指出不足，最后依据点评修订；只修改有依据的问题，修订稿应完整可直接使用。",
+      "skeleton": "请先完成任务：…\n然后逐条对照以下标准检查初稿（可给初稿也可先产出初稿）：…\n指出不符合标准的地方，并在最后给出修订后的完整版本。"
+    },
+    {
+      "id": "structured-input",
+      "title": {
+        "zh": "把资料排成模型好读的结构",
+        "en": "Lay out reference data in a model-friendly structure"
+      },
+      "sources": [
+        "s-brex-guide",
+        "s-ms-genai-fundamentals"
+      ],
+      "when": "提示词里要附上清单、表格、记录或较长的参考资料。",
+      "how": "根据资料特点选择简单列表、Markdown 表格、JSON 或分节文本；保持字段名与顺序一致，并把资料与任务指令明确分开，避免把多份材料糊成一段。",
+      "skeleton": "任务：…\n\n资料（字段：含义）：\n| 字段 | 含义 |\n|---|---|\n| … | … |\n\n只依据以上资料完成上述任务。"
+    },
+    {
+      "id": "machine-readable-output",
+      "title": {
+        "zh": "让输出便于程序读取",
+        "en": "Make output machine-readable"
+      },
+      "sources": [
+        "s-brex-guide",
+        "s-gemini-cookbook-prompting"
+      ],
+      "when": "结果要交给程序解析、入库或继续处理，而不只是给人看。",
+      "how": "先确定字段名、类型、顺序、枚举和缺失值规则，再要求模型只按约定结构输出；尽量不夹杂解释性文字，并在提示词中说明输出会被程序直接消费。",
+      "skeleton": "只输出符合以下约定的 JSON，不要 Markdown 代码围栏或额外说明：\n{\"field\": \"…\", \"items\": [{\"name\": \"string\", \"value\": \"number | null\"}]}\n缺失的数值使用 null。"
     }
   ]
 }

@@ -482,10 +482,10 @@ function mk(config, { agent, selection } = {}) {
 // ---------- 知识库与意图路由 ----------
 {
   const kb = loadKnowledge()
-  assert.ok(kb.modes.length >= 6, '有多个模式')
-  assert.ok(kb.cards.length >= 15, '有足够技巧卡')
-  assert.ok(kb.principles.length >= 8, '有原则')
-  assert.ok(kb.sources.length >= 10, '有来源')
+  assert.ok(kb.modes.length >= 8, '有多个模式')
+  assert.ok(kb.cards.length >= 27, '有足够技巧卡')
+  assert.ok(kb.principles.length >= 12, '有原则')
+  assert.ok(kb.sources.length >= 22, '有来源')
   assert.equal(kb.modes[0].id, 'auto')
   // 每个模式的卡片都存在；每张卡有 when/how/skeleton/sources；来源 id 有效
   const cardIds = new Set(kb.cards.map(c => c.id))
@@ -497,7 +497,27 @@ function mk(config, { agent, selection } = {}) {
     for (const s of c.sources) assert.ok(sourceIds.has(s), `card ${c.id} 来源 ${s} 不在 sources 中`)
   }
   for (const p of kb.principles) for (const s of p.sources || []) assert.ok(sourceIds.has(s), `principle ${p.id} 来源 ${s} 无效`)
-  for (const s of kb.sources) assert.ok(/^https?:\/\//.test(s.url), `source ${s.id} url 无效`)
+  for (const s of kb.sources) {
+    assert.ok(/^https?:\/\//.test(s.url), `source ${s.id} url 无效`)
+    assert.ok(typeof s.license === 'string' && s.license.trim(), `source ${s.id} 缺少许可标注`)
+    assert.ok(typeof s.licenseScope === 'string' && s.licenseScope.trim(), `source ${s.id} 缺少授权范围说明`)
+    assert.ok(/^https?:\/\//.test(s.licenseUrl), `source ${s.id} 缺少许可证据链接`)
+  }
+  // 新增来源必须是有明确开放许可的条目；未核实到开放许可的旧条目只按原样保留，不用于新卡片。
+  const newOpenSources = ['s-openai-cookbook-practical', 's-brex-guide', 's-ms-genai-fundamentals', 's-ms-genai-advanced', 's-gemini-cookbook-prompting']
+  for (const id of newOpenSources) {
+    const source = kb.sources.find(s => s.id === id)
+    assert.ok(source, `缺少新增许可来源 ${id}`)
+    assert.match(source.license, /^(MIT|Apache-2\.0|CC0)/, `${id} 不是明确开放许可`)
+  }
+  for (const id of ['least-to-most', 'generated-knowledge', 'self-refine', 'structured-input', 'machine-readable-output']) {
+    const card = kb.cards.find(c => c.id === id)
+    assert.ok(card, `缺少新增技巧卡 ${id}`)
+    for (const sid of card.sources) {
+      const source = kb.sources.find(s => s.id === sid)
+      assert.match(source.license, /^(MIT|Apache-2\.0|CC0)/, `新增技巧卡 ${id} 不应引用许可不明确的来源 ${sid}`)
+    }
+  }
   // 目录列表
   const modes = listModes()
   assert.equal(modes[0].isAuto, true)
