@@ -150,73 +150,39 @@ The mode list comes from `POST /api/promptOptimizer/modes`; the technique cards 
 
 **Auto** is a keyword heuristic: English signals match whole words, and explicit edit requests such as “rewrite” or “proofread” take precedence over topic terms. Switch manually if it picks wrong; your mode preference is saved locally.
 
-Rewriting preserves the original intent and concrete details, changes only what is ambiguous or redundant, avoids templates, and keeps the same language as the draft.
+Rewriting preserves the original intent and every concrete detail, fixes only ambiguity, grammar, repetition or wordiness, avoids templates, does not invent personas, background, examples, steps or format requirements, keeps expansion within the selected intensity, and stays in the draft’s language.
 
 ## Examples
 
-Three real runs from the current session model (`deepseek-account / deepseek-flash`), all at **Standard** intensity with **Auto** mode (routed to Writing, Coding and Learning). The outputs are verbatim Chinese, not hand-edited.
+These three runs were generated on **2026-12-28** with plugin **1.3.0** on DSH `0.4.0-rc.1`. All used **Auto** mode and **Standard** intensity in the panel, with model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker). Outputs are verbatim, not hand-edited. Every result stayed within its target, so automatic tightening was not triggered.
 
-**Writing mode** (auto-routed; 9 → 230 characters; target ≤ 49 characters)
+| Draft | Improved | Auto-routed mode | Characters | Ratio | Target |
+|---|---|---|---:|---:|---:|
+| 帮我写一封请假邮件 (write me a leave-request email) | 请帮我写一封请假邮件 | Writing | 9 → 10 | 1.11× | 21 chars |
+| 写个函数把数组里重复的元素找出来 (write a function to find duplicates in an array) | 写个函数找出数组中的重复元素 | Coding | 16 → 14 | 0.88× | 29 chars |
+| 解释一下什么是事件循环 (explain what an event loop is) | 解释一下什么是事件循环 | Learning | 11 → 11 | 1.00× | 23 chars |
 
-- Draft: `帮我写一封请假邮件` (write a leave-request email)
-- Improved:
+Verbatim outputs:
 
-```text
-请帮我写一封请假邮件。
-
-收件人：直属上级（必要时抄送人事）
-目的：事先说明请假安排并请对方批准，让上级知道工作不会受影响
-语气：简洁、礼貌、克制
-篇幅：150–250 字，正文分段
-
-必须包含：请假的起止时间、请假原因（可概括说明）、工作交接或紧急联系方式、返岗时间。若草稿未提供具体信息，用 [日期]、[事由] 等占位符标出，不要编造。
-
-不要包含：与请假无关的个人细节或内部未公开信息。
-
-输出格式：主题 + 正文（称呼、请假说明、交接安排、结尾致意）。
-```
-
-**Coding mode** (auto-routed; 16 → 292 characters; target ≤ 56 characters)
-
-- Draft: `写个函数把数组里重复的元素找出来` (write a function that finds the duplicate elements in an array)
-- Improved:
+**Writing (auto-routed)**
 
 ```text
-你是一名熟悉算法实现的工程师，请写一个函数，找出数组中的重复元素。
-
-定义：重复元素指在数组中出现次数 ≥ 2 的元素；每个重复元素在结果中只出现一次。输入空数组或无重复元素时，返回空列表。
-
-要求：
-1. 用 Python 实现，函数名为 `find_duplicates`，并且不修改传入的数组。
-2. 用一趟遍历加哈希表（Python 中可用 dict 或 set）实现，并在说明中标注时间复杂度与空间复杂度。
-3. 给出 3 组示例输入与输出，覆盖空数组、无重复、含多个重复元素的情况。
-
-输出：完整代码（Markdown 代码块，标注语言）与简短说明；代码需与示例输出一致。
+请帮我写一封请假邮件
 ```
 
-**Learning mode** (auto-routed; 11 → 294 characters; target ≤ 51 characters)
-
-- Draft: `解释一下什么是事件循环` (explain what an event loop is)
-- Improved:
+**Coding (auto-routed)**
 
 ```text
-请向一位没有并发编程经验的初学者解释什么是事件循环。
-
-我的背景：刚开始接触异步编程，知道什么是回调函数，但不清楚事件循环在其中起什么作用。
-
-学完后我希望能够：用自己的话解释事件循环在做什么，并说明一段异步代码为什么会按某种顺序执行。
-
-请在回答中包括：
-1. 先用一句话给出事件循环的核心定义，再逐层展开。
-2. 给出一个贴近生活的例子或类比，配合一小段具体代码，说明事件循环的执行顺序。
-3. 分点讲清关键概念，并标注哪些前置概念需要先掌握。
-4. 列出 2–3 个初学者常见的误解。
-5. 给出 2–3 个自检问题，先不给答案。
-
-语言尽量通俗，避免堆砌术语，篇幅控制在中等长度。
+写个函数找出数组中的重复元素
 ```
 
-These three are historical runs under the old rules: the former 40-character allowance for short drafts put the Standard target at only 49–56 characters, and all three results were flagged as over target (25.56×, 18.25× and 26.73× the original). The current version tightens the rules and automatically compacts over-limit results.
+**Learning (auto-routed)**
+
+```text
+解释一下什么是事件循环
+```
+
+The first two runs made only light wording changes: the first added a polite tone, and the second tightened the phrasing. The third draft was already clear, so the model left it unchanged. None of the runs added a persona, background, steps, examples or templates, unlike the old examples that expanded short drafts by dozens of times. Actual output varies with the model, version and settings.
 
 ## Configuration
 
