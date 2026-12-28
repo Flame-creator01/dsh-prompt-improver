@@ -154,50 +154,52 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-These three runs were generated on **2026-12-28** with plugin **1.5.0** on DSH `0.4.0-rc.1`. They start from the **same 9-character draft**, use the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode, and differ only in intensity. Outputs are verbatim; all stayed within their targets, so no automatic tightening was triggered.
+These three runs were generated on **2026-12-28** with plugin **1.5.0** on DSH `0.4.0-rc.1`. They start from the **same 27-character draft**, use the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode, and differ only in intensity. Outputs are verbatim.
+
+Draft: `帮我做个记账工具，能导入微信账单，月底告诉我钱花哪了。` (build me a bookkeeping tool that can import WeChat bills and tell me at month end where my money went)
 
 | Intensity | Characters | Actual ratio | Target | Technique cards |
 |---|---:|---:|---:|---:|
-| Light | 9 → 15 | 1.67× | 20 chars | 2 |
-| Standard (default) | 9 → 18 | 2.00× | 25 chars | 4 |
-| Thorough | 9 → 156 | 17.33× | 180 chars | 8 |
+| Light | 27 → 28 | 1.04× | 41 chars | 2 |
+| Standard (default) | 27 → 35 | 1.30× | 54 chars | 4 |
+| Thorough | 27 → 185 | 6.85× | 180 chars | All |
 
-All three were auto-routed to **Writing**.
+All three were auto-routed to **General**.
 
-### Light: polish only
-
-```text
-帮我写一封请假邮件，语气得体。
-```
-
-It keeps the original sentence structure and only adds a tone preference. Cards used: audience/purpose and context/motivation.
-
-### Standard: substantive clarification without a template
+### Light: punctuation and wording only
 
 ```text
-写一封请假邮件，说明请假事由和时间。
+帮我做个记账工具：能导入微信账单，月底告诉我钱花在哪了。
 ```
 
-Within the target it makes the key deliverable explicit — the reason and dates — and remains a single sentence. Cards used: audience/purpose, context/motivation, output format, and saying what to do instead of what not to do.
+It turns the first comma into a colon to separate importing bills from the month-end report, and smooths one phrase. Barely changes the sentence. Cards used: clarity/directness and context/motivation.
+
+### Standard: make the key deliverable explicit without a template
+
+```text
+帮我做个记账工具：能导入微信账单，月底按类别汇总支出，告诉我钱花哪了。
+```
+
+The draft only says “tell me where the money went”; Standard turns that into a concrete requirement — “summarize spending by category at month end”. This is a real clarification grounded in the original intent, without choosing a platform, tech stack or UI for the user, and still in one sentence. Cards used: clarity/directness, context/motivation, structure and output format.
 
 ### Thorough: structured with a professional prompt template
 
 ```text
 # 角色
-你是擅长职场邮件的资深写作者。
+你是记账工具开发助手。
 # 任务
-请撰写一封请假邮件。
-# 背景与目的
-读者：[待补充：上级/HR]；目的是说明请假并便于审批。
-# 语气与篇幅
-正式简洁，[待补充：字数]。
-# 内容要求
-包含称呼、起止时间、事由、交接安排；未定信息用[待补充]占位，不编造。
+制作一个能导入微信账单、在月底汇总消费去向的记账工具。
+# 背景与目标
+供个人记账使用，帮助月底看清钱花在哪。
+# 要求
+1. 支持导入微信账单；[待补充：账单格式/平台/技术栈]。
+2. 按消费类别汇总并展示月底支出去向。
+3. 不编造数据；信息不足时标注[待补充]。
 # 输出格式
-主题、正文、落款。
+[待补充：交付形式]，含功能说明和示例。
 ```
 
-Thorough expands the draft with the Writing template into six sections: role, task, background and purpose, tone and length, content requirements, and output format. Details that cannot be determined from the draft — audience, word count and specific dates — remain `[待补充：…]` placeholders instead of invented facts. Actual output varies with the model, device and settings.
+Thorough expands the draft into role, task, background and purpose, requirements, and output format. It makes the implied personal-bookkeeping use and “summarize by category” explicit, while leaving bill format, platform, stack and deliverable form as `[待补充：…]` placeholders instead of inventing them. This run returned 185 characters, 5 characters over the 180-character target: the panel flagged “change too large (6.85×)” and attempted an automatic tighten pass, but the returned text was still the longer version. Actual output varies with the model, device and settings.
 
 ## Configuration
 
