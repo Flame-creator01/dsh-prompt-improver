@@ -154,7 +154,50 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-v1.5.0 upgrades Thorough to professional-template rewriting with structured role, task, background, requirements and output format, and raises its length budget; Standard keeps making restrained substantive clarifications. The overly conservative examples have been removed; fresh real-model examples will replace this note after retesting.
+These three runs were generated on **2026-12-28** with plugin **1.5.0** on DSH `0.4.0-rc.1`. They start from the **same 9-character draft**, use the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode, and differ only in intensity. Outputs are verbatim; all stayed within their targets, so no automatic tightening was triggered.
+
+| Intensity | Characters | Actual ratio | Target | Technique cards |
+|---|---:|---:|---:|---:|
+| Light | 9 → 15 | 1.67× | 20 chars | 2 |
+| Standard (default) | 9 → 18 | 2.00× | 25 chars | 4 |
+| Thorough | 9 → 156 | 17.33× | 180 chars | 8 |
+
+All three were auto-routed to **Writing**.
+
+### Light: polish only
+
+```text
+帮我写一封请假邮件，语气得体。
+```
+
+It keeps the original sentence structure and only adds a tone preference. Cards used: audience/purpose and context/motivation.
+
+### Standard: substantive clarification without a template
+
+```text
+写一封请假邮件，说明请假事由和时间。
+```
+
+Within the target it makes the key deliverable explicit — the reason and dates — and remains a single sentence. Cards used: audience/purpose, context/motivation, output format, and saying what to do instead of what not to do.
+
+### Thorough: structured with a professional prompt template
+
+```text
+# 角色
+你是擅长职场邮件的资深写作者。
+# 任务
+请撰写一封请假邮件。
+# 背景与目的
+读者：[待补充：上级/HR]；目的是说明请假并便于审批。
+# 语气与篇幅
+正式简洁，[待补充：字数]。
+# 内容要求
+包含称呼、起止时间、事由、交接安排；未定信息用[待补充]占位，不编造。
+# 输出格式
+主题、正文、落款。
+```
+
+Thorough expands the draft with the Writing template into six sections: role, task, background and purpose, tone and length, content requirements, and output format. Details that cannot be determined from the draft — audience, word count and specific dates — remain `[待补充：…]` placeholders instead of invented facts. Actual output varies with the model, device and settings.
 
 ## Configuration
 
