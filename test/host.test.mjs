@@ -574,7 +574,7 @@ function mk(config, { agent, selection } = {}) {
   const sys = buildSystemPrompt(plan, 'BASE-RULES')
   assert.ok(sys.startsWith('BASE-RULES'))
   assert.match(sys, /本次改写模式.*写作.*writing/)
-  assert.match(sys, /本次重点使用的技巧/)
+  assert.match(sys, /本次选用的技巧卡/)
   assert.match(sys, /读者/)
   assert.equal(sys.includes('帮我写个周报'), false, '系统提示不应包含草稿正文')
 }
@@ -588,11 +588,14 @@ function mk(config, { agent, selection } = {}) {
   assert.equal(out.mode.requested, 'coding')
   assert.equal(out.mode.resolved, 'coding')
   assert.equal(out.mode.label.zh, '编码')
-  assert.deepEqual(out.mode.cards, [], '默认标准强度不注入可能诱导扩写的技巧卡')
+  assert.equal(out.mode.cards.length, 4, '默认标准档恢复使用相关技巧卡')
+  assert.ok(out.mode.cards.some(c => c.id === 'tests-validation'))
   const [, stream] = calls
   assert.match(stream[1].system, /本次改写模式.*编码/)
-  assert.match(stream[1].system, /仅作为表达侧重的参考方向/)
-  assert.doesNotMatch(stream[1].system, /验收与自测|可参考的结构骨架|这个模式的要求/)
+  assert.match(stream[1].system, /这个模式的要求/)
+  assert.match(stream[1].system, /本次选用的技巧卡/)
+  assert.match(stream[1].system, /验收与自测/)
+  assert.doesNotMatch(stream[1].system, /可参考的结构骨架/)
   assert.equal(stream[1].messages[0].content[0].text.includes('写一个函数把数组去重'), true)
 }
 
@@ -614,30 +617,32 @@ function mk(config, { agent, selection } = {}) {
   assert.ok(list.knowledge && list.knowledge.cards >= 15)
   const plan = svc.plan('写一个函数把数组去重', 'auto')
   assert.equal(plan.resolved, 'coding')
-  assert.deepEqual(plan.cards, [], '默认标准不注入技巧卡')
+  assert.equal(plan.cards.length, 4, '默认标准档使用技巧卡')
   assert.match(plan.systemPrompt, /本次改写模式/)
   assert.match(plan.systemPrompt, /硬性上限：不超过 \d+ 个字符/)
   assert.ok(Array.isArray(plan.principles) && plan.principles.length >= 8)
 }
 
 {
-  // 强度：轻改与标准不注入模式骨架/技巧卡；只有深化才启用完整模式指导；提示词与 metrics 使用同一目标。
+  // 强度：三档都使用与数量匹配的技巧卡；标准恢复模式规则但不注入骨架，深化才启用完整规则与骨架；提示词与 metrics 使用同一目标。
   const agent = { model: { current: () => ({ provider: 'p', model: 'm' }) } }
   const { svc, calls } = mk({}, { agent })
   const light = await svc.optimize('帮我写个周报', 's1', 'writing', 'light')
   assert.equal(light.ok, true)
   assert.equal(light.intensity.id, 'light')
-  assert.equal(light.intensity.maxRatio, 1.4)
-  assert.equal(light.mode.cards.length, 0, '轻改不注入技巧卡')
+  assert.equal(light.intensity.maxRatio, 1.5)
+  assert.equal(light.mode.cards.length, 2, '轻改使用最多 2 张技巧卡')
   assert.match(calls[1][1].system, /本次改写强度：轻改/)
-  assert.match(calls[1][1].system, /最小必要/)
-  assert.match(calls[1][1].system, /硬性上限：不超过 18 个字符/)
-  assert.doesNotMatch(calls[1][1].system, /本次改写模式|本次重点使用的技巧|可参考的结构骨架/)
+  assert.match(calls[1][1].system, /轻度润色/)
+  assert.match(calls[1][1].system, /硬性上限：不超过 20 个字符/)
+  assert.match(calls[1][1].system, /本次改写模式/)
+  assert.match(calls[1][1].system, /本次选用的技巧卡/)
+  assert.doesNotMatch(calls[1][1].system, /这个模式的要求|可参考的结构骨架/)
   assert.equal(light.metrics.fromChars, 6)
   assert.equal(light.metrics.toChars, 4)
   assert.equal(light.metrics.withinTarget, true)
   assert.equal(light.metrics.targetMaxChars, targetCharsFor(6, 'light'))
-  assert.equal(light.metrics.targetMaxChars, 18)
+  assert.equal(light.metrics.targetMaxChars, 20)
 
   const deep = await svc.optimize('帮我写个周报', 's1', 'writing', 'deep')
   assert.equal(deep.intensity.id, 'deep')
@@ -645,17 +650,20 @@ function mk(config, { agent, selection } = {}) {
   assert.match(calls[3][1].system, /本次改写强度：深化/)
   assert.match(calls[3][1].system, /这个模式的要求/)
   assert.match(calls[3][1].system, /可参考的结构骨架/)
-  assert.match(calls[3][1].system, /本次重点使用的技巧/)
-  assert.equal(deep.metrics.targetMaxChars, 24)
-  assert.match(calls[3][1].system, /硬性上限：不超过 24 个字符/)
+  assert.match(calls[3][1].system, /本次选用的技巧卡/)
+  assert.equal(deep.metrics.targetMaxChars, 36)
+  assert.match(calls[3][1].system, /硬性上限：不超过 36 个字符/)
 
   // 默认 standard；未知强度回退 standard
   const std = await svc.optimize('帮我写个周报', 's1', 'writing')
   assert.equal(std.intensity.id, 'standard')
   assert.match(calls[5][1].system, /本次改写强度：标准/)
-  assert.deepEqual(std.mode.cards, [])
-  assert.match(calls[5][1].system, /硬性上限：不超过 18 个字符/)
-  assert.doesNotMatch(calls[5][1].system, /这个模式的要求|可参考的结构骨架|本次重点使用的技巧/)
+  assert.equal(std.mode.cards.length, 4)
+  assert.match(calls[5][1].system, /有意义的澄清/)
+  assert.match(calls[5][1].system, /硬性上限：不超过 24 个字符/)
+  assert.match(calls[5][1].system, /这个模式的要求/)
+  assert.match(calls[5][1].system, /本次选用的技巧卡/)
+  assert.doesNotMatch(calls[5][1].system, /可参考的结构骨架/)
   const weird = await svc.optimize('帮我写个周报', 's1', 'writing', 'nonsense')
   assert.equal(weird.intensity.id, 'standard')
   // 兼容别名 conservative -> light
@@ -666,12 +674,12 @@ function mk(config, { agent, selection } = {}) {
   assert.match(SYSTEM_PROMPT, /篇幅纪律/)
   assert.match(SYSTEM_PROMPT, /克制扩写/)
   // 短稿不再套 +40 字的大下限；长稿才由倍率主导。
-  assert.equal(targetCharsFor(9, 'light'), 21)
-  assert.equal(targetCharsFor(9, 'standard'), 21)
-  assert.equal(targetCharsFor(9, 'deep'), 27)
-  assert.equal(targetCharsFor(100, 'light'), 140)
-  assert.equal(targetCharsFor(100, 'standard'), 180)
-  assert.equal(targetCharsFor(100, 'deep'), 300)
+  assert.equal(targetCharsFor(9, 'light'), 20)
+  assert.equal(targetCharsFor(9, 'standard'), 25)
+  assert.equal(targetCharsFor(9, 'deep'), 36)
+  assert.equal(targetCharsFor(100, 'light'), 150)
+  assert.equal(targetCharsFor(100, 'standard'), 200)
+  assert.equal(targetCharsFor(100, 'deep'), 350)
 }
 
 {
@@ -724,7 +732,7 @@ function mk(config, { agent, selection } = {}) {
   assert.equal(r.metrics.toChars, 12)
   assert.equal(r.metrics.withinTarget, true)
   assert.match(streams[1].system, /最后一次精简校对/)
-  assert.match(streams[1].system, /删除初稿中添加的角色、背景故事/)
+  assert.match(streams[1].system, /优先保留初稿中原稿已隐含、且能帮助执行的澄清/)
   assert.match(streams[1].messages[0].content[0].text, /<draft>\n帮我写个周报\n<\/draft>/)
   assert.match(streams[1].messages[0].content[0].text, /<candidate>\n请帮我写一份内容非常详尽/)
   assert.equal(JSON.stringify(r.prompt).includes('角色'), false)
