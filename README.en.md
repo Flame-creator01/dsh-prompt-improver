@@ -154,7 +154,7 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-v1.4.0 recalibrates the default Standard level: it restores mode rules and technique cards, allows necessary clarification grounded in the draft, and keeps the length budget and automatic tightening fallback. The overly conservative v1.3.0 examples have been removed; fresh real-model examples will replace this note after retesting.
+v1.4.1 recalibrates the intensity levels: Standard restores mode rules and technique cards and allows necessary clarification grounded in the draft; Thorough now explicitly requires adding 2–3 relevant dimensions, and changing only synonyms or tone does not count as Thorough. The overly conservative examples have been removed; fresh real-model examples will replace this note after retesting.
 
 ## Configuration
 

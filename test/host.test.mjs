@@ -651,6 +651,9 @@ function mk(config, { agent, selection } = {}) {
   assert.match(calls[3][1].system, /这个模式的要求/)
   assert.match(calls[3][1].system, /可参考的结构骨架/)
   assert.match(calls[3][1].system, /本次选用的技巧卡/)
+  assert.match(calls[3][1].system, /深化档明确要求实质细化/)
+  assert.match(calls[3][1].system, /至少补足 2–3 个与当前任务直接相关的维度/)
+  assert.match(calls[3][1].system, /只改同义词、只调语气或长度几乎不变，都不算完成深化/)
   assert.equal(deep.metrics.targetMaxChars, 36)
   assert.match(calls[3][1].system, /硬性上限：不超过 36 个字符/)
 
@@ -672,7 +675,7 @@ function mk(config, { agent, selection } = {}) {
   // 通用规则里含防过度改写与篇幅纪律
   assert.match(SYSTEM_PROMPT, /最小必要改动/)
   assert.match(SYSTEM_PROMPT, /篇幅纪律/)
-  assert.match(SYSTEM_PROMPT, /克制扩写/)
+  assert.match(SYSTEM_PROMPT, /深化应在原意范围内明显细化/)
   // 短稿不再套 +40 字的大下限；长稿才由倍率主导。
   assert.equal(targetCharsFor(9, 'light'), 20)
   assert.equal(targetCharsFor(9, 'standard'), 25)
