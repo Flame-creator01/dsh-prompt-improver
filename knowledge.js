@@ -50,13 +50,26 @@ function signalsOf(mode) {
   return out
 }
 
-/** 统计一个信号在文本里的出现次数（英文按整词边界，避免 "pr" 命中 "process"）。 */
+// 明确的编辑指令本身就是任务，不应被资料里出现的 Python、SQL 等词抢走模式。
+const EDIT_REQUEST = /润色|改写|重写|扩写|\b(?:proofread|rewrite|reword|paraphrase|polish)(?:s|ed|ing)?\b/i
+// 英文信号按整词匹配；单数/复数和常见词形变化仍算命中（tests、refactoring、debugged）。
+const signalPatterns = new Map()
+function asciiSignalPattern(q) {
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  if (q === 'debug') return 'debug(?:s|ged|ging)?'
+  if (q === 'run') return 'runs?|running|ran'
+  return /[a-z0-9]$/.test(q) ? `${escaped}(?:s|es|ed|ing)?` : escaped
+}
+
+/** 统计一个信号在文本里的出现次数（缓存已编译的正则）。 */
 function countSignal(text, q) {
   if (!q) return 0
   if (/^[\x00-\x7f]+$/.test(q)) {
-    // 英文/ASCII 信号：左侧必须是词边界，允许右侧有常见词形变化（s、es、ing…）。
-    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const re = new RegExp(`(?<![a-z0-9_])${escaped}`, 'g')
+    let re = signalPatterns.get(q)
+    if (!re) {
+      re = new RegExp(`(?<![a-z0-9_])${asciiSignalPattern(q)}(?![a-z0-9_])`, 'g')
+      signalPatterns.set(q, re)
+    }
     return (text.match(re) || []).length
   }
   let count = 0
@@ -87,6 +100,8 @@ export function routeMode(draft) {
         hits.push(q)
       }
     }
+    // 明确要求润色/改写时，技术名词只描述被改写的材料，不是任务领域。
+    if (mode.id === 'writing' && EDIT_REQUEST.test(text)) score += 100
     scores.push({ id: mode.id, score, hits })
   }
   scores.sort((a, b) => b.score - a.score)
