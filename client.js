@@ -52,7 +52,7 @@ window.__ModuleLoader__.load({
         model: '模型：{provider} / {model}',
         intensityUsed: '强度：{label}',
         intensityTarget: '（目标不超过 {max} 字）',
-        intensityExceeded: '改动幅度偏大：{ratio}× 原稿（{label}建议 ≤ {max}×）。可试用更轻的档位或重试。',
+        intensityExceeded: '改动幅度偏大：{ratio}× 原稿（{label}建议 ≤ {max}×）。已自动尝试压缩；仍偏长时可调轻强度或重试。',
         lostPlaceholders: '改写后丢失了占位符：{names}。替换前请确认这是有意的。',
         intensityLine: '强度：{label}',
         timeout: '这次优化超时了，可以重试一次。',
@@ -91,8 +91,8 @@ window.__ModuleLoader__.load({
         intensityDisabledBusy: '优化进行中，完成后再切换强度',
         intensities: {
           light: { label: '轻改', summary: '只做最小必要改动，尽量保留原句与篇幅' },
-          standard: { label: '标准', summary: '按模式补全结构与约束（默认）' },
-          deep: { label: '深化', summary: '充分展开角色、约束、步骤与示例' },
+          standard: { label: '标准', summary: '保守编辑，只做必要澄清，不套模板（默认）' },
+          deep: { label: '深化', summary: '仅必要时补少量关键细节，不改变原意与范围' },
         },
         modes: {
           auto: { label: '自动', summary: '按草稿意图自动选择最合适的模式' },
@@ -132,7 +132,7 @@ window.__ModuleLoader__.load({
         model: 'Model: {provider} / {model}',
         intensityUsed: 'Intensity: {label}',
         intensityTarget: ' (target ≤ {max} chars)',
-        intensityExceeded: 'Rewritten at {ratio}× the original ({label} recommends ≤ {max}×). Try a lighter level or retry.',
+        intensityExceeded: 'Rewritten at {ratio}× the original ({label} recommends ≤ {max}×). An automatic tighten pass was attempted; if still long, try a lighter level or retry.',
         lostPlaceholders: 'These placeholders were dropped: {names}. Check that this is intentional before replacing.',
         intensityLine: 'Intensity: {label}',
         timeout: 'The request timed out. You can try again.',
@@ -170,8 +170,8 @@ window.__ModuleLoader__.load({
         intensityDisabledBusy: 'Optimization is in progress — you can switch the intensity once it finishes.',
         intensities: {
           light: { label: 'Light', summary: 'Minimal necessary edits; keep wording and length close to the original' },
-          standard: { label: 'Standard', summary: 'Fill in structure and constraints for the mode (default)' },
-          deep: { label: 'Thorough', summary: 'Fully expand role, constraints, steps and examples' },
+          standard: { label: 'Standard', summary: 'Conservative editing; clarify only when needed (default)' },
+          deep: { label: 'Thorough', summary: 'Add only a few essential details without changing intent or scope' },
         },
         modes: {
           auto: { label: 'Auto', summary: 'Pick the best mode from the draft' },

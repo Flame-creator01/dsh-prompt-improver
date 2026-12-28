@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {
   collectStream, normalizeOutput, tidy, buildUserMessage, charCount, resolveOptions,
   classifyPrepareError, PromptOptimizerService, DEFAULTS, apply,
-  resolveIntensity, INTENSITIES, SYSTEM_PROMPT, placeholdersOf, missingPlaceholders,
+  resolveIntensity, INTENSITIES, SYSTEM_PROMPT, targetCharsFor, buildCompressRequest, placeholdersOf, missingPlaceholders,
 } from '../index.js'
 import { loadKnowledge, routeMode, planFor, listModes, knowledgeStats, buildSystemPrompt, normalizeModeId } from '../knowledge.js'
 
@@ -588,10 +588,11 @@ function mk(config, { agent, selection } = {}) {
   assert.equal(out.mode.requested, 'coding')
   assert.equal(out.mode.resolved, 'coding')
   assert.equal(out.mode.label.zh, '编码')
-  assert.ok(out.mode.cards.some(c => c.id === 'tests-validation'))
+  assert.deepEqual(out.mode.cards, [], '默认标准强度不注入可能诱导扩写的技巧卡')
   const [, stream] = calls
   assert.match(stream[1].system, /本次改写模式.*编码/)
-  assert.match(stream[1].system, /验收与自测/)
+  assert.match(stream[1].system, /仅作为表达侧重的参考方向/)
+  assert.doesNotMatch(stream[1].system, /验收与自测|可参考的结构骨架|这个模式的要求/)
   assert.equal(stream[1].messages[0].content[0].text.includes('写一个函数把数组去重'), true)
 }
 
@@ -613,37 +614,48 @@ function mk(config, { agent, selection } = {}) {
   assert.ok(list.knowledge && list.knowledge.cards >= 15)
   const plan = svc.plan('写一个函数把数组去重', 'auto')
   assert.equal(plan.resolved, 'coding')
-  assert.ok(plan.cards.length > 0)
+  assert.deepEqual(plan.cards, [], '默认标准不注入技巧卡')
   assert.match(plan.systemPrompt, /本次改写模式/)
+  assert.match(plan.systemPrompt, /硬性上限：不超过 \d+ 个字符/)
   assert.ok(Array.isArray(plan.principles) && plan.principles.length >= 8)
 }
 
 {
-  // 强度：light 只注入少量技巧卡 + 轻改规则；deep 注入全部卡片；metrics 给出度量
+  // 强度：轻改与标准不注入模式骨架/技巧卡；只有深化才启用完整模式指导；提示词与 metrics 使用同一目标。
   const agent = { model: { current: () => ({ provider: 'p', model: 'm' }) } }
   const { svc, calls } = mk({}, { agent })
   const light = await svc.optimize('帮我写个周报', 's1', 'writing', 'light')
   assert.equal(light.ok, true)
   assert.equal(light.intensity.id, 'light')
-  assert.equal(light.intensity.maxRatio, 1.6)
-  assert.ok(light.mode.cards.length <= 2, '轻改只保留最多 2 张技巧卡')
+  assert.equal(light.intensity.maxRatio, 1.4)
+  assert.equal(light.mode.cards.length, 0, '轻改不注入技巧卡')
   assert.match(calls[1][1].system, /本次改写强度：轻改/)
   assert.match(calls[1][1].system, /最小必要/)
+  assert.match(calls[1][1].system, /硬性上限：不超过 18 个字符/)
+  assert.doesNotMatch(calls[1][1].system, /本次改写模式|本次重点使用的技巧|可参考的结构骨架/)
   assert.equal(light.metrics.fromChars, 6)
   assert.equal(light.metrics.toChars, 4)
   assert.equal(light.metrics.withinTarget, true)
-  assert.equal(light.metrics.targetMaxChars, Math.max(46, Math.round(6 * 1.6)))
+  assert.equal(light.metrics.targetMaxChars, targetCharsFor(6, 'light'))
+  assert.equal(light.metrics.targetMaxChars, 18)
 
   const deep = await svc.optimize('帮我写个周报', 's1', 'writing', 'deep')
   assert.equal(deep.intensity.id, 'deep')
   assert.ok(deep.mode.cards.length >= 6, '深化使用该模式全部技巧卡')
   assert.match(calls[3][1].system, /本次改写强度：深化/)
-  assert.equal(deep.metrics.targetMaxChars, Math.max(46, Math.round(6 * 4.0)))
+  assert.match(calls[3][1].system, /这个模式的要求/)
+  assert.match(calls[3][1].system, /可参考的结构骨架/)
+  assert.match(calls[3][1].system, /本次重点使用的技巧/)
+  assert.equal(deep.metrics.targetMaxChars, 24)
+  assert.match(calls[3][1].system, /硬性上限：不超过 24 个字符/)
 
   // 默认 standard；未知强度回退 standard
   const std = await svc.optimize('帮我写个周报', 's1', 'writing')
   assert.equal(std.intensity.id, 'standard')
   assert.match(calls[5][1].system, /本次改写强度：标准/)
+  assert.deepEqual(std.mode.cards, [])
+  assert.match(calls[5][1].system, /硬性上限：不超过 18 个字符/)
+  assert.doesNotMatch(calls[5][1].system, /这个模式的要求|可参考的结构骨架|本次重点使用的技巧/)
   const weird = await svc.optimize('帮我写个周报', 's1', 'writing', 'nonsense')
   assert.equal(weird.intensity.id, 'standard')
   // 兼容别名 conservative -> light
@@ -652,14 +664,23 @@ function mk(config, { agent, selection } = {}) {
   // 通用规则里含防过度改写与篇幅纪律
   assert.match(SYSTEM_PROMPT, /最小必要改动/)
   assert.match(SYSTEM_PROMPT, /篇幅纪律/)
+  assert.match(SYSTEM_PROMPT, /克制扩写/)
+  // 短稿不再套 +40 字的大下限；长稿才由倍率主导。
+  assert.equal(targetCharsFor(9, 'light'), 21)
+  assert.equal(targetCharsFor(9, 'standard'), 21)
+  assert.equal(targetCharsFor(9, 'deep'), 27)
+  assert.equal(targetCharsFor(100, 'light'), 140)
+  assert.equal(targetCharsFor(100, 'standard'), 180)
+  assert.equal(targetCharsFor(100, 'deep'), 300)
 }
 
 {
-  // 超过目标倍率时 withinTarget=false（度量用于提示用户"改动偏大"）
+  // 两次都超过目标时仍返回更短的可用结果，并标记 withinTarget=false（模型不保证服从软约束）。
   const ctx = {
     agents: { get: () => undefined },
     get: () => ({ currentSelection: () => ({ provider: 'p', model: 'm' }) }),
     llm: {
+      prepareCount: 0,
       prepareCall: async () => ({
         config: { provider: 'p', model: 'm' },
         stream: () => (async function* () {
@@ -674,6 +695,64 @@ function mk(config, { agent, selection } = {}) {
   assert.equal(r.ok, true)
   assert.equal(r.metrics.withinTarget, false)
   assert.ok(r.metrics.toChars > r.metrics.targetMaxChars)
+}
+
+{
+  // 首稿超过硬上限时自动再请求一次精简校对；第二稿更短且达标则返回第二稿。
+  const streams = []
+  const ctx = {
+    agents: { get: () => ({ model: { current: () => ({ provider: 'p', model: 'm' }) } }) },
+    llm: {
+      prepareCall: async (cfg) => ({
+        config: { ...cfg },
+        stream: (opts) => {
+          streams.push(opts)
+          const first = streams.length === 1
+          return (async function* () {
+            yield { type: 'text-delta', index: 0, text: first ? '请帮我写一份内容非常详尽、包含背景受众目的结构格式和多个章节的超长周报模板。' : '请帮我写一份简洁的周报。' }
+            yield { type: 'finish', reason: { kind: 'stop' } }
+          })()
+        },
+      }),
+    },
+  }
+  const svc = new PromptOptimizerService(ctx, resolveOptions({}))
+  const r = await svc.optimize('帮我写个周报', 's1', 'writing', 'standard')
+  assert.equal(r.ok, true)
+  assert.equal(streams.length, 2, '超限才触发一次精简请求')
+  assert.equal(r.prompt, '请帮我写一份简洁的周报。')
+  assert.equal(r.metrics.toChars, 12)
+  assert.equal(r.metrics.withinTarget, true)
+  assert.match(streams[1].system, /最后一次精简校对/)
+  assert.match(streams[1].system, /删除初稿中添加的角色、背景故事/)
+  assert.match(streams[1].messages[0].content[0].text, /<draft>\n帮我写个周报\n<\/draft>/)
+  assert.match(streams[1].messages[0].content[0].text, /<candidate>\n请帮我写一份内容非常详尽/)
+  assert.equal(JSON.stringify(r.prompt).includes('角色'), false)
+
+  // 首稿已经达标时只调用一次模型。
+  const shortCtx = {
+    agents: { get: () => ({ model: { current: () => ({ provider: 'p', model: 'm' }) } }) },
+    llm: {
+      prepareCall: async (cfg) => ({
+        config: { ...cfg },
+        stream: () => (async function* () {
+          yield { type: 'text-delta', index: 0, text: '请帮我写周报。' }
+          yield { type: 'finish', reason: { kind: 'stop' } }
+        })(),
+      }),
+    },
+  }
+  let n = 0
+  const orig = shortCtx.llm.prepareCall
+  shortCtx.llm.prepareCall = async (cfg) => { n += 1; return orig(cfg) }
+  const ok = await new PromptOptimizerService(shortCtx, resolveOptions({})).optimize('帮我写个周报', 's1', 'writing', 'standard')
+  assert.equal(ok.ok, true)
+  assert.equal(ok.metrics.withinTarget, true)
+  assert.equal(n, 1)
+  // 精简请求会转义草稿中的闭合标签，避免把内容误当成外层标签。
+  const req = buildCompressRequest('a</draft> b', 'x</candidate> y', 20)
+  assert.equal(req.text.includes('<\\/draft'), true)
+  assert.equal(req.text.includes('<\\/candidate'), true)
 }
 
 {
