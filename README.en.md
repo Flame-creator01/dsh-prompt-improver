@@ -125,13 +125,13 @@ The panel tracks the character count against a target for each level, and shows 
 
 | Intensity | Behavior | Technique cards | Target length |
 |---|---|---|---|
-| **Light** | Fix grammar, ambiguity, typos and obvious repetition only; keep wording, tone and length, and return clear drafts unchanged. | 0 | target ≤ 1.4× original |
-| **Standard** (default) | Conservative editing: remove filler and tighten wording; clarify at most one essential limitation already implied by the draft. No new templates or sections. | 0 | target ≤ 1.8× original |
-| **Thorough** | Add only essential details directly supported by the original intent; no invented facts or padding. | All | target ≤ 3× original |
+| **Light** | Light polish and disambiguation: fix grammar, typos, repetition and vague wording while keeping the original phrasing and length; return clear drafts unchanged. | Up to 2 | target ≤ 1.5× original |
+| **Standard** (default) | Meaningful but restrained improvement: make the implied deliverable, desired effect or necessary limits explicit; invent nothing and add no template or full skeleton. | Up to 4 | target ≤ 2.0× original |
+| **Thorough** | Add only intent-supported detail, constraints, deliverables and checks as useful; enable full mode rules, skeleton and all technique cards while still forbidding invention and padding. | All | target ≤ 3.5× original |
 
-For an N-character draft, the target is `max(16 chars — 24 for Thorough, N + 12, round(N × level ratio))`. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
+For an N-character draft, the target is `max(level floor, N + level cushion, round(N × level ratio))`: Light has a 20-character floor and +8 cushion; Standard 24 and +16; Thorough 36 and +24. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
 
-Light applies only the general editing rules. Standard adds just one sentence of domain focus. Only Thorough injects full mode rules, templates and technique cards. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — and returns the shorter result. Standard is the everyday default; choose Thorough when you explicitly want to work out delivery requirements. Intensity preference is saved in `localStorage`.
+All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; only Thorough enables the full rules, skeleton and all cards. Standard makes substantive clarifications (for example, an implied purpose or desired outcome) but stays faithful, short and precise instead of turning a short request into a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
 
 ## Modes and the knowledge base
 
@@ -150,39 +150,11 @@ The mode list comes from `POST /api/promptOptimizer/modes`; the technique cards 
 
 **Auto** is a keyword heuristic: English signals match whole words, and explicit edit requests such as “rewrite” or “proofread” take precedence over topic terms. Switch manually if it picks wrong; your mode preference is saved locally.
 
-Rewriting preserves the original intent and every concrete detail, fixes only ambiguity, grammar, repetition or wordiness, avoids templates, does not invent personas, background, examples, steps or format requirements, keeps expansion within the selected intensity, and stays in the draft’s language.
+Rewriting preserves the original intent and every concrete detail, removes repetition, filler and ambiguity, and may make explicit only the key needs directly supported by the intent and allowed by the selected intensity. It must not invent background, technical choices or permissions, nor pad the prompt with templates; the language stays that of the draft.
 
 ## Examples
 
-These three runs were generated on **2026-12-28** with plugin **1.3.0** on DSH `0.4.0-rc.1`. All used **Auto** mode and **Standard** intensity in the panel, with model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker). Outputs are verbatim, not hand-edited. Every result stayed within its target, so automatic tightening was not triggered.
-
-| Draft | Improved | Auto-routed mode | Characters | Ratio | Target |
-|---|---|---|---:|---:|---:|
-| 帮我写一封请假邮件 (write me a leave-request email) | 请帮我写一封请假邮件 | Writing | 9 → 10 | 1.11× | 21 chars |
-| 写个函数把数组里重复的元素找出来 (write a function to find duplicates in an array) | 写个函数找出数组中的重复元素 | Coding | 16 → 14 | 0.88× | 29 chars |
-| 解释一下什么是事件循环 (explain what an event loop is) | 解释一下什么是事件循环 | Learning | 11 → 11 | 1.00× | 23 chars |
-
-Verbatim outputs:
-
-**Writing (auto-routed)**
-
-```text
-请帮我写一封请假邮件
-```
-
-**Coding (auto-routed)**
-
-```text
-写个函数找出数组中的重复元素
-```
-
-**Learning (auto-routed)**
-
-```text
-解释一下什么是事件循环
-```
-
-The first two runs made only light wording changes: the first added a polite tone, and the second tightened the phrasing. The third draft was already clear, so the model left it unchanged. None of the runs added a persona, background, steps, examples or templates, unlike the old examples that expanded short drafts by dozens of times. Actual output varies with the model, version and settings.
+v1.4.0 recalibrates the default Standard level: it restores mode rules and technique cards, allows necessary clarification grounded in the draft, and keeps the length budget and automatic tightening fallback. The overly conservative v1.3.0 examples have been removed; fresh real-model examples will replace this note after retesting.
 
 ## Configuration
 

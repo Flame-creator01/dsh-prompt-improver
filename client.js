@@ -90,9 +90,9 @@ window.__ModuleLoader__.load({
         intensityMenuLabel: '强度',
         intensityDisabledBusy: '优化进行中，完成后再切换强度',
         intensities: {
-          light: { label: '轻改', summary: '只做最小必要改动，尽量保留原句与篇幅' },
-          standard: { label: '标准', summary: '保守编辑，只做必要澄清，不套模板（默认）' },
-          deep: { label: '深化', summary: '仅必要时补少量关键细节，不改变原意与范围' },
+          light: { label: '轻改', summary: '轻度润色与消歧，尽量保留原句和篇幅' },
+          standard: { label: '标准', summary: '忠于原句，补清关键意图与必要限定（默认）' },
+          deep: { label: '深化', summary: '按需补充关键细节、约束与交付要求' },
         },
         modes: {
           auto: { label: '自动', summary: '按草稿意图自动选择最合适的模式' },
@@ -169,9 +169,9 @@ window.__ModuleLoader__.load({
         intensityMenuLabel: 'Intensity',
         intensityDisabledBusy: 'Optimization is in progress — you can switch the intensity once it finishes.',
         intensities: {
-          light: { label: 'Light', summary: 'Minimal necessary edits; keep wording and length close to the original' },
-          standard: { label: 'Standard', summary: 'Conservative editing; clarify only when needed (default)' },
-          deep: { label: 'Thorough', summary: 'Add only a few essential details without changing intent or scope' },
+          light: { label: 'Light', summary: 'Light polish and disambiguation; keep wording and length close to the original' },
+          standard: { label: 'Standard', summary: 'Faithful editing that clarifies key intent and essential limits (default)' },
+          deep: { label: 'Thorough', summary: 'Add relevant detail, constraints and delivery requirements when useful' },
         },
         modes: {
           auto: { label: 'Auto', summary: 'Pick the best mode from the draft' },

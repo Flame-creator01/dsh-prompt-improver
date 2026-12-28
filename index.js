@@ -44,11 +44,11 @@ export const SYSTEM_PROMPT = [
  * 避免把短请求过度扩写；deep 才启用完整骨架与全部技巧卡。
  */
 export const INTENSITIES = Object.freeze({
-  light: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.4, cards: 0 },
-  standard: { id: 'standard', label: { zh: '标准', en: 'Standard' }, maxRatio: 1.8, cards: 0 },
-  deep: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 3.0, cards: 99 },
+  light: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.5, cards: 2, floor: 20, cushion: 8 },
+  standard: { id: 'standard', label: { zh: '标准', en: 'Standard' }, maxRatio: 2.0, cards: 4, floor: 24, cushion: 16 },
+  deep: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 3.5, cards: 99, floor: 36, cushion: 24 },
   // 兼容别名
-  conservative: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.4, cards: 0 },
+  conservative: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.5, cards: 2, floor: 20, cushion: 8 },
 })
 
 export function resolveIntensity(value) {
@@ -56,42 +56,43 @@ export function resolveIntensity(value) {
   return INTENSITIES[id] ?? INTENSITIES.standard
 }
 
-/** 目标字数：短稿不再套用 +40 字的大下限，改用较小的绝对缓冲，避免短句被“允许”扩成数倍。 */
+/** 目标字数：保留少量澄清空间，但不再用 +40 字的大下限放纵短稿扩写。 */
 export function targetCharsFor(fromChars, level) {
   const n = Number.isFinite(fromChars) ? Math.max(0, fromChars) : 0
   const l = typeof level === 'string' ? resolveIntensity(level) : level
-  return Math.max(l.id === 'deep' ? 24 : 16, n + 12, Math.round(n * l.maxRatio))
+  return Math.max(l.floor ?? 24, n + (l.cushion ?? 16), Math.round(n * l.maxRatio))
 }
 
 const LIGHT_RULES = [
-  '只做最小必要的文字修正，目标是忠于原稿而不是扩写。',
-  '- 保留原句顺序、句式、段落、语气和篇幅；只修病句、错别字、歧义和明显重复。',
-  '- 不补充任何隐含要求、背景、受众、示例、步骤、章节、角色或输出格式；不把一句短请求重排成清单或模板。',
+  '做轻度润色，让原稿更顺、更准确，同时保持它原本的简短形态。',
+  '- 保留原句顺序、段落和主要措辞；修病句、错别字、重复和含糊表达，可调整语气或把明显的歧义说清楚。',
+  '- 不新增角色设定、背景故事、示例、步骤、章节清单或整段输出模板；确有必要时只补一个最短的限定或期待效果，融进原句。',
   '- 原稿已经清楚时原样输出，不改写也可以。',
 ].join('\n')
 
 const STANDARD_RULES = [
-  '采用保守编辑，在保留原稿内容与结构的前提下让表达更清楚。',
-  '- 只删除口头填充、重复和客套，理顺语序，消解真正影响执行的歧义。',
-  '- 最多把原句中已经隐含的一个关键限定写得更清楚；不得新增角色、背景、受众画像、示例、步骤、标题、章节、测试、验收清单或输出格式。',
-  '- 不升级任务范围、语气或篇幅，不把简短的请求改成结构化长模板；原稿已清楚时只做很轻的措辞调整或保持原样。',
+  '在忠于原稿的前提下做有意义的澄清：既不要只改标点，也不要扩成模板。',
+  '- 保留原稿的目标、范围、长度和口吻；可以补清原句已经隐含的用途、期望效果或关键限定，让执行者更清楚最终要得到什么。例如“做个个人博客，以后我自己更新文章”可以点明“方便我自己编辑和发布文章”，但不能替用户选择技术栈。',
+  '- 新增内容只允许是原意的自然延伸，用一句简洁的话说清；不得杜撰事实、数字、背景故事、角色设定、技术选型或用户没有授权的决定。',
+  '- 不要自行增加多级标题、编号长清单、完整角色台词、大段示例或验收模板；保持原稿自然的提示词形态。只有原稿已足够明确时，才只做轻微措辞调整。',
+  '- 可以直接补出“提交什么、包含哪些要点、语气或格式如何”等显而易见的交付信息，但总数要少而准，仍受字数上限约束。',
 ].join('\n')
 
 const DEEP_RULES = [
-  '只有在确实有助于执行时才补充必要细节，仍不得偏离原稿的任务与授权范围。',
-  '- 新增内容必须由原意直接支持，或明确标为可选建议；不得杜撰背景、受众、事实、数字、技术选型或验收标准。',
-  '- 可补少量关键约束、边界或交付要求，但不得塞入完整角色设定、固定模板或与任务无关的章节；不要为了显得完整而凑内容。',
-  '- 原稿已经清楚、要求明确时保持简洁，不因选了深化而机械扩写。',
+  '在忠于原稿的前提下把任务说得更具体、更可执行；可参考完整模式规则、骨架和技巧卡，但只取相关部分。',
+  '- 可补充直接服务于原意的背景目的、关键约束、边界、交付结果和检查方式；不要杜撰事实、数字、经历或技术选型。',
+  '- 不套完整角色台词、无关章节或万能长模板；每项新增都必须能从原意推出，或明确写成可选建议。',
+  '- 用户已经说清楚的限制不得改写或放宽；原稿本身已完整时保持简洁，不因选了深化而堆砌内容。',
 ].join('\n')
 
 const INTENSITY_RULES = { light: LIGHT_RULES, standard: STANDARD_RULES, deep: DEEP_RULES }
 
-/** 构造与强度一致的改写请求：轻改不注入模式指导，标准只给模式方向，深化才给完整规则和骨架。 */
+/** 构造与强度一致的改写请求：三档都会使用相关技巧卡；标准恢复模式规则但不注入整段骨架，深化才用完整骨架。 */
 export function buildRewriteRequest(plan, level, targetMaxChars) {
   const l = typeof level === 'string' ? resolveIntensity(level) : level
   const limitedCards = plan.cards.slice(0, l.cards)
   const planForPrompt = { ...plan, cards: limitedCards }
-  const modeGuidance = l.id === 'deep' ? 'full' : l.id === 'standard' ? 'focus' : 'none'
+  const modeGuidance = l.id === 'deep' ? 'full' : l.id === 'standard' ? 'rules' : 'focus'
   const systemPrompt = [
     buildSystemPrompt(planForPrompt, SYSTEM_PROMPT, { modeGuidance }),
     `【本次改写强度：${l.label.zh}｜硬性上限：不超过 ${targetMaxChars} 个字符（含标点与空白）】\n${INTENSITY_RULES[l.id]}`,
@@ -107,8 +108,9 @@ export function buildRewriteRequest(plan, level, targetMaxChars) {
 
 const COMPRESS_SYSTEM_PROMPT = [
   '你是提示词编辑，正在做最后一次精简校对。用户消息里有一份原始草稿 <draft> 和一份初稿 <candidate>。',
-  '请以原始草稿为唯一事实依据，把初稿压缩成简洁、忠于原意的提示词。',
-  '- 删除初稿中添加的角色、背景故事、受众画像、示例、步骤、标题、章节、格式模板、测试和技术选型；原稿没有的限定不要保留。',
+  '请以原始草稿为事实依据，把初稿压缩成简洁、忠于原意、但仍保留有用澄清的提示词。',
+  '- 优先保留初稿中原稿已隐含、且能帮助执行的澄清（例如交付目标、期望效果、必要限定）；删掉整段角色套话、虚构背景、示例演算、多级标题、编号长清单、无关技术选型与验收模板。',
+  '- 不得新增原稿或初稿都没有的新事实、要求或限定；不要为了压字数而退化成只改错别字。',
   '- 必须保留原稿的目标、事实、数字、否定、条件、代码片段、路径、占位符和授权边界，不改变原意。',
   '- 只输出压缩后的提示词本身，不解释、不回答问题、不用代码围挡包住整段结果，语言与原稿一致。',
 ].join('\n')
