@@ -191,7 +191,7 @@ export function buildSystemPrompt(plan, basePrompt, options = {}) {
       parts.push('这个模式的要求（在不违背上面通用规则的前提下优先遵守）：')
       for (const rule of mode.rules || []) parts.push(`- ${rule}`)
       if (modeGuidance === 'full' && mode.skeleton) {
-        parts.push('可参考的结构骨架（仅当原稿确实需要这种结构时使用，不要机械照抄）：')
+        parts.push('【专业提示词模板】深化档必须按以下分节结构输出，并把每一节写成针对原稿的具体内容；不能留空、省略或只照抄原句：')
         parts.push(mode.skeleton)
       }
     } else {
