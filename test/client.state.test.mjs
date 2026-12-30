@@ -624,4 +624,131 @@ assert.match(textOf(overNode), /改动幅度偏大/)
 assert.match(textOf(overNode), /15\.43×/)
 assert.match(textOf(overNode), /≤ 1\.6×/)
 
+// 13) 深化档：优化前先问问题；回答后带入 optimize，也可以跳过直接优化
+{
+  runtime.unmount()
+  const store = {}
+  globalThis.window.localStorage = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v) },
+  }
+  store['dsh-prompt-optimizer:intensity'] = 'deep'
+  store['dsh-prompt-optimizer:mode'] = 'auto'
+
+  const calls = []
+  let pendingQuestions = null
+  let pendingOptimize = null
+  globalThis.fetch = (url, init) => {
+    const body = JSON.parse(init.body)
+    if (url.endsWith('/cancel')) {
+      return Promise.resolve({ ok: true, json: async () => ({ type: 'server-response', result: { ok: true, value: true } }) })
+    }
+    if (url.endsWith('/modes')) {
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({ type: 'server-response', result: { ok: true, value: { models: [], modes: [
+          { id: 'auto', label: { zh: '自动', en: 'Auto' }, isAuto: true },
+          { id: 'general', label: { zh: '通用', en: 'General' } },
+        ], intensities: [
+          { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.5 },
+          { id: 'standard', label: { zh: '标准', en: 'Standard' }, maxRatio: 3 },
+          { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5 },
+        ], knowledge: { cards: 27, modes: 8, sources: 22 } } } }),
+      })
+    }
+    calls.push({ url, body })
+    return new Promise((resolve, reject) => {
+      const target = { resolve, reject }
+      if (url.endsWith('/questions')) pendingQuestions = target
+      else pendingOptimize = target
+      init.signal?.addEventListener('abort', () => {
+        const err = new Error('Aborted'); err.name = 'AbortError'; reject(err)
+      }, { once: true })
+    })
+  }
+  const reply = (pending, value) => pending.resolve({
+    ok: true, json: async () => ({ type: 'server-response', result: { ok: true, value } }),
+  })
+
+  tree = renderWith('帮我做一个日程管理器')
+  await wait(20)
+  tree = runtime.rerender()
+  trigger = triggerOf(tree)
+  trigger.props.onClick()
+  await wait()
+  tree = runtime.rerender()
+  assert.equal(calls.length, 1)
+  assert.ok(calls[0].url.endsWith('/api/promptOptimizer/questions'), '深化档先请求问题')
+  assert.equal(calls[0].body.payload.args.draft, '帮我做一个日程管理器')
+  panel = byPanel(tree)
+  assert.equal(panel.props['data-prompt-optimizer-panel'], 'busy')
+  assert.match(textOf(panel), /正在准备几个问题/)
+
+  reply(pendingQuestions, { ok: true, questions: ['你主要在电脑还是手机上使用？', '需要哪些日程功能？'] })
+  await wait(20)
+  tree = runtime.rerender()
+  panel = byPanel(tree)
+  assert.equal(panel.props['data-prompt-optimizer-panel'], 'questions')
+  assert.match(textOf(panel), /先确认几个问题/)
+  assert.match(textOf(panel), /你主要在电脑还是手机上使用？/)
+  const qInput = find(panel, n => n.type === 'input' && n.props && n.props.id === 'dsh-po-q-0')
+  assert.ok(qInput, '问题输入框存在')
+  qInput.props.onChange({ target: { value: '电脑浏览器' } })
+  await wait(20)
+  tree = runtime.rerender()
+  panel = byPanel(tree)
+  const submit = find(panel, n => n.type === 'button' && n.props && n.props['data-opt-action'] === 'submit-answers')
+  assert.ok(submit, '提交回答按钮存在')
+  submit.props.onClick()
+  await wait()
+  tree = runtime.rerender()
+  const optCall = calls.filter(c => c.url.endsWith('/optimize')).pop()
+  assert.ok(optCall, '回答后发起 optimize')
+  assert.deepEqual(optCall.body.payload.args.clarifications, [{ question: '你主要在电脑还是手机上使用？', answer: '电脑浏览器' }])
+  reply(pendingOptimize, {
+    ok: true, prompt: '# 任务\n做一个日程管理器', model: { provider: 'p', model: 'm' },
+    mode: { requested: 'auto', resolved: 'general', label: { zh: '通用', en: 'General' }, cards: [] },
+    intensity: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5 },
+    metrics: { fromChars: 10, toChars: 16, ratio: 1.6, targetMaxChars: 180, withinTarget: true },
+  })
+  await wait(20)
+  tree = runtime.rerender()
+  panel = byPanel(tree)
+  assert.equal(panel.props['data-prompt-optimizer-panel'], 'result')
+  assert.match(textOf(panel), /做一个日程管理器/)
+
+  // 跳过提问：同样直接发起 optimize，clarifications 为空数组
+  btnByText(panel, '取消').props.onClick()
+  await wait()
+  tree = runtime.rerender()
+  assert.equal(byPanel(tree), null)
+  tree = renderWith('帮我做一个日程管理器')
+  await wait(20)
+  tree = runtime.rerender()
+  trigger = triggerOf(tree)
+  trigger.props.onClick()
+  await wait()
+  tree = runtime.rerender()
+  reply(pendingQuestions, { ok: true, questions: ['需要哪些日程功能？'] })
+  await wait(20)
+  tree = runtime.rerender()
+  panel = byPanel(tree)
+  const skip = find(panel, n => n.type === 'button' && n.props && n.props['data-opt-action'] === 'skip-questions')
+  assert.ok(skip, '跳过按钮存在')
+  skip.props.onClick()
+  await wait()
+  tree = runtime.rerender()
+  const skippedOpt = calls.filter(c => c.url.endsWith('/optimize')).pop()
+  assert.ok(skippedOpt, '跳过后仍发起 optimize')
+  assert.deepEqual(skippedOpt.body.payload.args.clarifications, [])
+  reply(pendingOptimize, {
+    ok: true, prompt: '# 任务\n做一个日程管理器', model: { provider: 'p', model: 'm' },
+    mode: { requested: 'auto', resolved: 'general', label: { zh: '通用', en: 'General' }, cards: [] },
+    intensity: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5 },
+    metrics: { fromChars: 10, toChars: 16, ratio: 1.6, targetMaxChars: 180, withinTarget: true },
+  })
+  await wait(20)
+  runtime.unmount()
+}
+
 console.log('client state machine tests passed')

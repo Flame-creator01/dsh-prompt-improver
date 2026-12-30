@@ -20,6 +20,7 @@ window.__ModuleLoader__.load({
     const SLOT_ID = 'prompt-optimizer'
     const NAMESPACE = 'promptOptimizer'
     const ENDPOINT = `${NAMESPACE}/optimize`
+    const QUESTIONS_ENDPOINT = `${NAMESPACE}/questions`
     const CANCEL_ENDPOINT = `${NAMESPACE}/cancel`
 
     // ---------- 文案 ----------
@@ -39,6 +40,13 @@ window.__ModuleLoader__.load({
         close: '关闭',
         loadingTitle: '正在优化你的提示词…',
         loadingHint: '模型正在重新组织措辞、补全约束，请稍候。',
+        questionsLoadingTitle: '正在准备几个问题…',
+        questionsLoadingHint: '模型先看看草稿还缺哪些关键信息。',
+        questionsTitle: '先确认几个问题',
+        questionsHint: '回答会用于本次优化；也可以跳过，直接优化。',
+        questionPlaceholder: '输入你的回答（可留空）',
+        skipQuestions: '跳过，直接优化',
+        submitAnswers: '回答并优化',
         emptyTitle: '先写点内容',
         emptyHint: '在输入框里输入草稿，再点「优化提示词」。',
         staleTitle: '草稿已变化',
@@ -92,7 +100,7 @@ window.__ModuleLoader__.load({
         intensities: {
           light: { label: '轻改', summary: '轻度润色与消歧，尽量保留原句和篇幅' },
           standard: { label: '标准', summary: '忠于原句，补清关键意图与必要限定（默认）' },
-          deep: { label: '深化', summary: '按专业提示词模板补全角色、背景、要求与输出格式' },
+          deep: { label: '深化', summary: '按专业提示词模板补全角色、背景、要求与交付物' },
         },
         modes: {
           auto: { label: '自动', summary: '按草稿意图自动选择最合适的模式' },
@@ -119,6 +127,13 @@ window.__ModuleLoader__.load({
         close: 'Close',
         loadingTitle: 'Improving your prompt…',
         loadingHint: 'The model is reorganizing wording and filling in constraints.',
+        questionsLoadingTitle: 'Preparing a few questions…',
+        questionsLoadingHint: 'The model is checking which key details the draft is missing.',
+        questionsTitle: 'A few quick questions',
+        questionsHint: 'Your answers will be used for this rewrite. You can also skip and improve directly.',
+        questionPlaceholder: 'Type your answer (optional)',
+        skipQuestions: 'Skip and improve',
+        submitAnswers: 'Answer and improve',
         emptyTitle: 'Write something first',
         emptyHint: 'Type a draft in the composer, then press “Improve prompt”.',
         staleTitle: 'Draft changed',
@@ -171,7 +186,7 @@ window.__ModuleLoader__.load({
         intensities: {
           light: { label: 'Light', summary: 'Light polish and disambiguation; keep wording and length close to the original' },
           standard: { label: 'Standard', summary: 'Faithful editing that clarifies key intent and essential limits (default)' },
-          deep: { label: 'Thorough', summary: 'Rewrite with a professional prompt template: role, context, requirements and output format' },
+          deep: { label: 'Thorough', summary: 'Rewrite with a professional prompt template: role, context, requirements and deliverable' },
         },
         modes: {
           auto: { label: 'Auto', summary: 'Pick the best mode from the draft' },
@@ -650,6 +665,17 @@ window.__ModuleLoader__.load({
       modeItemLabelSelected: { color: 'var(--dsw-alias-brand-primary)', fontWeight: 600 },
       modeItemSummary: { fontSize: 11, lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary)' },
       cardsUsed: { margin: 0, fontSize: 11, lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary)' },
+      // ---- 深化档优化前的问题 ----
+      questionList: { display: 'flex', flexDirection: 'column', gap: 8, margin: 0 },
+      questionItem: { display: 'flex', flexDirection: 'column', gap: 4 },
+      questionLabel: { margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--dsw-alias-label-primary)', fontWeight: 500 },
+      questionInput: {
+        width: '100%', boxSizing: 'border-box', padding: '6px 8px', font: 'inherit', fontSize: 12, lineHeight: 1.4,
+        color: 'var(--dsw-alias-label-primary)',
+        background: 'var(--dsw-alias-bg-layer-1, transparent)',
+        border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
+        borderRadius: 'var(--dsw-radius-sm, 8px)', outline: 'none',
+      },
       // ---- 面板内的设置行（模式 / 强度） ----
       settingsRow: {
         display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
@@ -752,11 +778,15 @@ window.__ModuleLoader__.load({
       const {
         state, anchor, onReplace, onRetry, onCancel, onUndo, onClose,
         mode, intensity, modesList, intensitiesList, onSetMode, onSetIntensity,
-        settingsChanged,
+        settingsChanged, onSubmitAnswers, onSkipQuestions,
       } = props
       const panelRef = useRef(null)
       const titleId = 'dsh-po-title'
       const [position, setPosition] = useState(() => computePosition(anchor))
+      const [answers, setAnswers] = useState({})
+      useEffect(() => {
+        if (state.phase === 'questions') setAnswers({})
+      }, [state.phase, state.questions])
       // 面板内的两个下拉：只在面板内部弹出。
       const [activeMenu, setActiveMenu] = useState(null) // 'mode' | 'intensity' | null
       const modeBtnRef = useRef(null)
@@ -857,12 +887,36 @@ window.__ModuleLoader__.load({
           h('div', { style: S.loadingRow },
             h('span', { style: S.spinner, 'aria-hidden': 'true' }),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 } },
-              h('p', { style: { ...S.text, fontSize: 13, fontWeight: 500, maxHeight: 'none', overflow: 'visible' } }, t('loadingTitle')),
-              h('p', { style: S.hint }, t('loadingHint')),
+              h('p', { style: { ...S.text, fontSize: 13, fontWeight: 500, maxHeight: 'none', overflow: 'visible' } }, state.asking ? t('questionsLoadingTitle') : t('loadingTitle')),
+              h('p', { style: S.hint }, state.asking ? t('questionsLoadingHint') : t('loadingHint')),
             ),
           ),
           h('div', { style: S.actions }, h('span', { style: S.spacer }),
             h('button', { type: 'button', style: { ...S.btn, ...S.btnGhost }, onClick: onCancel }, t('cancel'))),
+        )
+      } else if (phase === 'questions') {
+        const qs = Array.isArray(state.questions) ? state.questions : []
+        body = h('div', { style: S.body, 'data-opt-questions': '1' },
+          h('p', { style: { ...S.text, fontWeight: 500 } }, t('questionsTitle')),
+          h('p', { style: S.hint }, t('questionsHint')),
+          h('div', { style: S.questionList },
+            qs.map((q, i) => h('div', { key: i, style: S.questionItem },
+              h('label', { style: S.questionLabel, htmlFor: `dsh-po-q-${i}` }, q),
+              h('input', {
+                id: `dsh-po-q-${i}`, type: 'text', style: S.questionInput,
+                value: answers[i] || '', placeholder: t('questionPlaceholder'),
+                onChange: (event) => setAnswers((prev) => ({ ...prev, [i]: event.target.value })),
+              }),
+            )),
+          ),
+          h('div', { style: S.actions }, h('span', { style: S.spacer }),
+            h('button', { type: 'button', style: { ...S.btn, ...S.btnGhost }, onClick: onSkipQuestions, 'data-opt-action': 'skip-questions' }, t('skipQuestions')),
+            h('button', {
+              type: 'button', style: { ...S.btn, ...S.btnPrimary },
+              onClick: () => onSubmitAnswers(qs.map((q, i) => ({ question: q, answer: (answers[i] || '').trim() })).filter(x => x.answer)),
+              'data-opt-action': 'submit-answers',
+            }, t('submitAnswers')),
+          ),
         )
       } else if (phase === 'empty') {
         body = h('div', { style: S.body },
@@ -1032,6 +1086,7 @@ window.__ModuleLoader__.load({
       const [, setLangTick] = useState(0)
       const anchorRef = useRef(null)
       const abortRef = useRef(null)
+      const clarificationsRef = useRef([])
       const inputActionsRef = useRef(inputActions)
       const draftRef = useRef(draft)
       inputActionsRef.current = inputActions
@@ -1104,7 +1159,7 @@ window.__ModuleLoader__.load({
       }, [])
 
       // 读取「发起优化时的草稿」：优先用最新 ref（宿主编辑器每次输入后会更新 draft）。
-      const run = useCallback(async () => {
+      const run = useCallback(async ({ askQuestions = true } = {}) => {
         const current = draftRef.current
         const text = String(current ?? '')
         if (!text.trim()) {
@@ -1115,10 +1170,33 @@ window.__ModuleLoader__.load({
         if (abortRef.current) abortRef.current.abort()
         const controller = new AbortController()
         abortRef.current = controller
-        setState({ phase: 'busy' })
+        const ask = askQuestions && intensityRef.current === 'deep'
+        setState({ phase: 'busy', asking: ask })
         setOpen(true)
         try {
-          const value = await rpc(ENDPOINT, { draft: text, sessionId: String(sessionId), mode: modeRef.current, intensity: intensityRef.current }, controller.signal)
+          if (ask) {
+            try {
+              const asked = await rpc(QUESTIONS_ENDPOINT, { draft: text, sessionId: String(sessionId), mode: modeRef.current, intensity: intensityRef.current }, controller.signal)
+              if (abortRef.current !== controller) return
+              const qs = Array.isArray(asked?.questions) ? asked.questions.filter(x => typeof x === 'string' && x.trim()) : []
+              if (qs.length > 0) {
+                setState({ phase: 'questions', questions: qs, snapshotDraft: text, source: text })
+                return
+              }
+            } catch (error) {
+              if (abortRef.current !== controller) return
+              if (error?.name === 'AbortError') {
+                setState({ phase: 'idle' })
+                setOpen(false)
+                return
+              }
+              // 问题生成失败不阻塞优化：继续直接改写。
+            }
+          }
+          const value = await rpc(ENDPOINT, {
+            draft: text, sessionId: String(sessionId), mode: modeRef.current, intensity: intensityRef.current,
+            clarifications: clarificationsRef.current,
+          }, controller.signal)
           if (abortRef.current !== controller) return
           if (!value || value.ok !== true) {
             setState({ phase: 'error', message: hostErrorMessage(value), code: value?.code })
@@ -1146,6 +1224,7 @@ window.__ModuleLoader__.load({
       // 关闭面板：丢弃展示态回到 idle。结果/错误等不会被下一次点击覆盖——下一次点击会重新发起。
       const close = useCallback(() => {
         setOpen(false)
+        clarificationsRef.current = []
         setState((prev) => (prev.phase === 'idle' ? prev : { phase: 'idle' }))
       }, [])
 
@@ -1156,6 +1235,7 @@ window.__ModuleLoader__.load({
           controller.abort()
           rpc(CANCEL_ENDPOINT, { sessionId: String(sessionId) }).catch(() => {})
         }
+        clarificationsRef.current = []
         setState({ phase: 'idle' })
         setOpen(false)
       }, [sessionId])
@@ -1236,7 +1316,19 @@ window.__ModuleLoader__.load({
       }
       const retry = useCallback(() => {
         setSettingsChanged(false)
-        void run()
+        void run({ askQuestions: false })
+      }, [run])
+
+      const submitAnswers = useCallback((pairs) => {
+        clarificationsRef.current = Array.isArray(pairs)
+          ? pairs.filter(x => x && typeof x.answer === 'string' && x.answer.trim())
+          : []
+        void run({ askQuestions: false })
+      }, [run])
+
+      const skipQuestions = useCallback(() => {
+        clarificationsRef.current = []
+        void run({ askQuestions: false })
       }, [run])
 
       // 在途期间草稿被改：把结果标为 stale 的展示交给渲染时的计算，不擅自丢弃结果。
@@ -1269,7 +1361,7 @@ window.__ModuleLoader__.load({
             if (busy) { setOpen(true); return }
             if (locked) return
             // 已有结果面板打开着：点击触发按钮不再重复请求，保持面板。
-            if (open && (state.phase === 'result' || state.phase === 'stale')) return
+            if (open && (state.phase === 'result' || state.phase === 'stale' || state.phase === 'questions')) return
             setSettingsChanged(false)
             void run()
           },
@@ -1290,6 +1382,8 @@ window.__ModuleLoader__.load({
               onSetMode: panelSetMode,
               onSetIntensity: panelSetIntensity,
               settingsChanged,
+              onSubmitAnswers: submitAnswers,
+              onSkipQuestions: skipQuestions,
             })
           : null,
       )
