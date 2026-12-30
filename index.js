@@ -45,7 +45,7 @@ export const SYSTEM_PROMPT = [
  */
 export const INTENSITIES = Object.freeze({
   light: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.5, cards: 2, floor: 20, cushion: 8 },
-  standard: { id: 'standard', label: { zh: '标准', en: 'Standard' }, maxRatio: 2.0, cards: 4, floor: 24, cushion: 16 },
+  standard: { id: 'standard', label: { zh: '标准', en: 'Standard' }, maxRatio: 3.0, cards: 4, floor: 24, cushion: 16 },
   deep: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5.0, cards: 99, floor: 180, cushion: 100 },
   // 兼容别名
   conservative: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.5, cards: 2, floor: 20, cushion: 8 },
@@ -72,11 +72,11 @@ const LIGHT_RULES = [
 
 const STANDARD_RULES = [
   '在忠于原稿的前提下做有意义的澄清：既不要只改标点，也不要扩成模板。',
-  '- 如果原稿简短含糊，改写后应至少有一处看得见的实质改善（把隐含的用途、交付目标、重点或必要限定说清楚），不能只换一两个近义词。',
+  '- 如果原稿简短含糊，改写后应至少有三处看得见的实质改善（把隐含的用途、交付目标、重点或必要限定说清楚），不能只换一两个近义词。',
   '- 保留原稿的目标、范围、长度和口吻；可以补清原句已经隐含的用途、期望效果或关键限定，让执行者更清楚最终要得到什么。例如“做个个人博客，以后我自己更新文章”可以点明“方便我自己编辑和发布文章”，但不能替用户选择技术栈。',
-  '- 新增内容只允许是原意的自然延伸，用一句简洁的话说清；不得杜撰事实、数字、背景故事、角色设定、技术选型或用户没有授权的决定。',
+  '- 新增内容只允许是原意的自然延伸，用一句简洁的话说清；不得杜撰事实、数字、背景故事、角色设定。',
   '- 不要自行增加多级标题、编号长清单、完整角色台词、大段示例或验收模板；保持原稿自然的提示词形态。只有原稿已足够明确时，才只做轻微措辞调整。',
-  '- 可以直接补出“提交什么、包含哪些要点、语气或格式如何”等显而易见的交付信息，但总数要少而准，仍受字数上限约束。',
+  '- 可以直接补出“提交什么、目标是什么、选用哪些技术栈、包含哪些要点、语气或格式如何”等显而易见的交付信息，但总数要少而准，仍受字数上限约束。',
 ].join('\n')
 
 const DEEP_RULES = [
