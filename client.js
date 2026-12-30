@@ -92,7 +92,7 @@ window.__ModuleLoader__.load({
         intensityPickerLabel: '选择改写强度，当前 {level}',
         intensityMenuTitle: '改写强度',
         intensityMenuHint: '决定这次改写“用多少力”。拿不准先用轻改；觉得改得过头就调轻一档。',
-        settingsHint: '可在这里调整本次改写方式；改后点「重试」应用。',
+        settingsHint: '改写设置',
         settingsChanged: '设置已更改，点「重试」按新设置改写。',
         modeMenuLabel: '模式',
         intensityMenuLabel: '强度',
@@ -178,7 +178,7 @@ window.__ModuleLoader__.load({
         intensityPickerLabel: 'Choose rewrite intensity, current {level}',
         intensityMenuTitle: 'Rewrite intensity',
         intensityMenuHint: 'How hard this rewrite works. When unsure start light; if it feels overdone, step one level down.',
-        settingsHint: 'Adjust how this draft is rewritten here; press “Try again” to apply changes.',
+        settingsHint: 'Rewrite settings',
         settingsChanged: 'Settings changed — press “Try again” to rewrite with the new settings.',
         modeMenuLabel: 'Mode',
         intensityMenuLabel: 'Intensity',
@@ -565,62 +565,82 @@ window.__ModuleLoader__.load({
       },
       panel: {
         position: 'fixed', zIndex: 60, boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
-        gap: 10, padding: 14, borderRadius: 'var(--dsw-radius-lg, 16px)',
+        gap: 12, padding: 18, borderRadius: 'var(--dsw-radius-lg, 18px)',
         border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
         background: 'var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-overlay))',
-        boxShadow: 'var(--dsw-elevation-panel, var(--dsw-shadow-lv2, 0 8px 28px rgba(0,0,0,.18)))',
+        boxShadow: 'var(--dsw-elevation-panel, var(--dsw-shadow-lv2, 0 16px 48px rgba(0,0,0,.28)))',
         color: 'var(--dsw-alias-label-primary)', font: 'inherit', overflowY: 'auto', overscrollBehavior: 'contain',
       },
-      header: { display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 },
-      title: { margin: 0, fontSize: 13, fontWeight: 600, flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      hint: { margin: 0, fontSize: 12, lineHeight: 1.55, color: 'var(--dsw-alias-label-tertiary)' },
+      header: {
+        display: 'flex', alignItems: 'center', gap: 10, minWidth: 0,
+        paddingBottom: 10, borderBottom: '0.5px solid var(--dsw-alias-border-l2, transparent)',
+      },
+      sparkBadge: {
+        flex: 'none', width: 28, height: 28, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        color: 'var(--dsw-alias-brand-primary)',
+        background: 'color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent)',
+        borderRadius: 9,
+      },
+      title: { margin: 0, fontSize: 14, fontWeight: 600, letterSpacing: '.01em', flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      sectionTitle: { margin: 0, fontSize: 14, fontWeight: 600, lineHeight: 1.4, color: 'var(--dsw-alias-label-primary)' },
+      hint: { margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--dsw-alias-label-tertiary)' },
       meta: {
-        display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: 11, lineHeight: 1.4,
+        display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: 11.5, lineHeight: 1.5,
+        padding: '8px 10px', borderRadius: 'var(--dsw-radius-md, 10px)',
+        background: 'var(--dsw-alias-bg-layer-1, transparent)',
         color: 'var(--dsw-alias-label-tertiary)', fontVariantNumeric: 'tabular-nums',
       },
-      compare: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, minHeight: 0 },
+      compare: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10, minHeight: 0 },
       card: {
-        display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0,
+        display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0,
         border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
-        borderRadius: 'var(--dsw-radius-md, 10px)',
+        borderRadius: 'var(--dsw-radius-md, 12px)',
         background: 'var(--dsw-alias-bg-layer-1, transparent)',
-        padding: 10,
+        padding: 12,
       },
-      cardAccent: { borderColor: 'var(--dsw-alias-brand-primary, var(--dsw-alias-border-l2))' },
+      cardAccent: {
+        borderColor: 'color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, var(--dsw-alias-border-l2, transparent))',
+        background: 'color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, var(--dsw-alias-bg-layer-1, transparent))',
+      },
       cardLabel: {
-        fontSize: 11, fontWeight: 600, letterSpacing: '.03em',
-        color: 'var(--dsw-alias-label-tertiary)', textTransform: 'none',
+        alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 999,
+        fontSize: 10.5, fontWeight: 600, letterSpacing: '.04em',
+        color: 'var(--dsw-alias-label-tertiary)', background: 'var(--dsw-alias-bg-layer-2, transparent)',
       },
-      cardLabelAccent: { color: 'var(--dsw-alias-brand-primary, var(--dsw-alias-label-secondary))' },
+      cardLabelAccent: {
+        color: 'var(--dsw-alias-brand-primary, var(--dsw-alias-label-secondary))',
+        background: 'color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent)',
+      },
       text: {
-        margin: 0, fontSize: 12.5, lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-        color: 'var(--dsw-alias-label-primary)', maxHeight: 220, overflowY: 'auto', overscrollBehavior: 'contain',
+        margin: 0, fontSize: 13, lineHeight: 1.65, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+        color: 'var(--dsw-alias-label-primary)', maxHeight: 260, overflowY: 'auto', overscrollBehavior: 'contain',
       },
       textMuted: { color: 'var(--dsw-alias-label-secondary)' },
-      body: { display: 'flex', flexDirection: 'column', gap: 8, minHeight: 0 },
-      loadingRow: { display: 'flex', alignItems: 'center', gap: 10, padding: '8px 2px' },
-      notice: { margin: 0, fontSize: 12, lineHeight: 1.55, color: 'var(--dsw-alias-label-secondary)' },
+      body: { display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0 },
+      loadingRow: { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 2px' },
+      notice: { margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--dsw-alias-label-secondary)' },
       noticeWarn: { color: 'var(--dsw-alias-state-warn-primary, var(--dsw-alias-label-secondary))' },
       noticeError: { color: 'var(--dsw-alias-state-error-primary, var(--dsw-alias-label-secondary))' },
-      actions: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+      actions: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 2 },
       spacer: { flex: '1 1 auto' },
       btn: {
-        display: 'inline-flex', alignItems: 'center', gap: 5, height: 32, padding: '0 12px', font: 'inherit',
-        fontSize: 13, lineHeight: 1, whiteSpace: 'nowrap',
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, height: 34, padding: '0 14px', font: 'inherit',
+        fontSize: 12.5, fontWeight: 500, lineHeight: 1, whiteSpace: 'nowrap',
         color: 'var(--dsw-alias-label-primary)', background: 'var(--dsw-alias-bg-layer-1, transparent)',
         border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
-        borderRadius: 'var(--dsw-radius-sm, 8px)', cursor: 'pointer',
+        borderRadius: 'var(--dsw-radius-sm, 10px)', cursor: 'pointer',
       },
-      btnGhost: { background: 'transparent', borderColor: 'transparent', color: 'var(--dsw-alias-label-secondary)' },
+      btnGhost: { background: 'transparent', borderColor: 'transparent', color: 'var(--dsw-alias-label-secondary)', fontWeight: 400 },
       btnPrimary: {
         color: 'var(--dsw-alias-bg-base, #fff)',
         background: 'var(--dsw-alias-button-primary-fill, var(--dsw-alias-brand-primary))',
-        borderColor: 'transparent', fontWeight: 500,
+        borderColor: 'transparent', fontWeight: 600,
+        boxShadow: '0 4px 14px color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent)',
       },
       btnDanger: { color: 'var(--dsw-alias-state-error-primary, var(--dsw-alias-label-primary))' },
       iconBtn: {
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30,
-        padding: 0, background: 'transparent', border: 'none', borderRadius: 'var(--dsw-radius-sm, 8px)',
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32,
+        padding: 0, background: 'transparent', border: 'none', borderRadius: 'var(--dsw-radius-sm, 10px)',
         color: 'var(--dsw-alias-label-tertiary)', cursor: 'pointer',
       },
       // ---- 模式选择器（工具行里的紧凑下拉） ----
@@ -642,19 +662,19 @@ window.__ModuleLoader__.load({
       modeCheck: { flex: 'none', display: 'block', color: 'var(--dsw-alias-brand-primary)' },
       modeMenu: {
         position: 'fixed', zIndex: 61, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 2,
-        padding: 6, overflowY: 'auto', overscrollBehavior: 'contain',
-        borderRadius: 'var(--dsw-radius-lg, 14px)',
+        padding: 8, overflowY: 'auto', overscrollBehavior: 'contain',
+        borderRadius: 'var(--dsw-radius-lg, 16px)',
         border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
         background: 'var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-overlay))',
         boxShadow: 'var(--dsw-elevation-panel, var(--dsw-shadow-lv2, 0 8px 28px rgba(0,0,0,.18)))',
         color: 'var(--dsw-alias-label-primary)', font: 'inherit', outline: 'none',
       },
-      modeMenuHeader: { display: 'flex', flexDirection: 'column', gap: 3, padding: '4px 8px 6px' },
-      modeMenuTitle: { margin: 0, fontSize: 12, fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
-      modeMenuHint: { margin: 0, fontSize: 11, lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary)' },
+      modeMenuHeader: { display: 'flex', flexDirection: 'column', gap: 3, padding: '4px 8px 8px' },
+      modeMenuTitle: { margin: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--dsw-alias-label-primary)' },
+      modeMenuHint: { margin: 0, fontSize: 11.5, lineHeight: 1.55, color: 'var(--dsw-alias-label-tertiary)' },
       modeItem: {
         display: 'flex', alignItems: 'center', gap: 8, width: '100%', boxSizing: 'border-box',
-        padding: '7px 8px', border: 'none', borderRadius: 'var(--dsw-radius-sm, 8px)',
+        padding: '9px 10px', border: 'none', borderRadius: 'var(--dsw-radius-sm, 10px)',
         background: 'transparent', color: 'var(--dsw-alias-label-primary)', font: 'inherit',
         textAlign: 'left', cursor: 'pointer',
       },
@@ -663,37 +683,56 @@ window.__ModuleLoader__.load({
       modeItemText: { display: 'flex', flexDirection: 'column', gap: 2, flex: '1 1 auto', minWidth: 0 },
       modeItemLabel: { fontSize: 13, fontWeight: 500, lineHeight: 1.3 },
       modeItemLabelSelected: { color: 'var(--dsw-alias-brand-primary)', fontWeight: 600 },
-      modeItemSummary: { fontSize: 11, lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary)' },
-      cardsUsed: { margin: 0, fontSize: 11, lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary)' },
+      modeItemSummary: { fontSize: 11.5, lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary)' },
+      cardsUsed: { margin: 0, fontSize: 11.5, lineHeight: 1.55, color: 'var(--dsw-alias-label-tertiary)' },
       // ---- 深化档优化前的问题 ----
-      questionList: { display: 'flex', flexDirection: 'column', gap: 8, margin: 0 },
-      questionItem: { display: 'flex', flexDirection: 'column', gap: 4 },
-      questionLabel: { margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--dsw-alias-label-primary)', fontWeight: 500 },
+      questionList: { display: 'flex', flexDirection: 'column', gap: 10, margin: 0 },
+      questionItem: { display: 'flex', flexDirection: 'column', gap: 6 },
+      questionHead: { display: 'flex', alignItems: 'flex-start', gap: 8 },
+      questionIndex: {
+        flex: 'none', width: 18, height: 18, marginTop: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        borderRadius: 999, fontSize: 10.5, fontWeight: 600,
+        color: 'var(--dsw-alias-brand-primary)',
+        background: 'color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent)',
+      },
+      questionLabel: { margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--dsw-alias-label-primary)', fontWeight: 500 },
       questionInput: {
-        width: '100%', boxSizing: 'border-box', padding: '6px 8px', font: 'inherit', fontSize: 12, lineHeight: 1.4,
+        width: '100%', boxSizing: 'border-box', padding: '8px 10px', font: 'inherit', fontSize: 12.5, lineHeight: 1.45,
         color: 'var(--dsw-alias-label-primary)',
         background: 'var(--dsw-alias-bg-layer-1, transparent)',
         border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
-        borderRadius: 'var(--dsw-radius-sm, 8px)', outline: 'none',
+        borderRadius: 'var(--dsw-radius-sm, 10px)', outline: 'none',
       },
       // ---- 面板内的设置行（模式 / 强度） ----
       settingsRow: {
         display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
-        padding: '2px 0', fontSize: 11,
+        padding: '0', fontSize: 11.5,
         color: 'var(--dsw-alias-label-tertiary)',
       },
       settingsCaption: { margin: 0, color: 'var(--dsw-alias-label-tertiary)' },
       settingsSelect: {
-        display: 'inline-flex', alignItems: 'center', gap: 4, height: 28, padding: '0 8px',
+        display: 'inline-flex', alignItems: 'center', gap: 4, height: 30, padding: '0 10px',
         font: 'inherit', fontSize: 12, lineHeight: 1,
         color: 'var(--dsw-alias-label-primary)',
         background: 'var(--dsw-alias-bg-layer-1, transparent)',
         border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
-        borderRadius: 'var(--dsw-radius-sm, 8px)', cursor: 'pointer',
+        borderRadius: 'var(--dsw-radius-sm, 10px)', cursor: 'pointer',
       },
       settingsSelectDisabled: { opacity: 0.5, cursor: 'default' },
-      settingsChanged: { margin: 0, color: 'var(--dsw-alias-state-warn-primary, var(--dsw-alias-label-secondary))', fontSize: 11 },
+      settingsChanged: { margin: 0, color: 'var(--dsw-alias-state-warn-primary, var(--dsw-alias-label-secondary))', fontSize: 11.5 },
     }
+
+    // 面板的悬停、聚焦与进入动画；只作用于本插件面板内部。
+    const PANEL_CSS = `
+      @keyframes dsh-po-spin{to{transform:rotate(360deg)}}
+      @keyframes dsh-po-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+      [data-prompt-optimizer-panel]{animation:dsh-po-in .16s ease-out}
+      [data-prompt-optimizer-panel] button{transition:background-color .14s ease,border-color .14s ease,color .14s ease,filter .14s ease}
+      [data-prompt-optimizer-panel] button:not(:disabled):hover{filter:brightness(1.08)}
+      [data-prompt-optimizer-panel] button:not(:disabled):active{transform:translateY(.5px)}
+      [data-prompt-optimizer-panel] button:focus-visible,[data-prompt-optimizer-panel] input:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+      [data-prompt-optimizer-panel] input:focus{border-color:var(--dsw-alias-brand-primary)!important}
+    `
 
     // ---------- Host 调用（与宿主同一套 /api 网关约定） ----------
     const rpcId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
@@ -758,14 +797,14 @@ window.__ModuleLoader__.load({
       const vh = window.innerHeight || 768
       const rect = anchor?.getBoundingClientRect?.()
       const margin = 10
-      const width = Math.max(240, Math.min(520, vw - margin * 2))
+      const width = Math.max(260, Math.min(560, vw - margin * 2))
       let left = rect ? rect.right - width : margin
       left = Math.max(margin, Math.min(left, vw - width - margin))
       // 优先放在按钮上方；上方空间不足时翻到下方。
       const above = rect ? Math.max(margin, rect.top - 10) : margin + 300
       const below = rect ? Math.max(margin, vh - rect.bottom - 10) : margin + 300
       // 面板自身 overflowY:auto，这里只给出可用高度上限；尽量用足空间但不超过 520。
-      const maxHeight = Math.max(120, Math.min(520, above >= 300 ? above : below))
+      const maxHeight = Math.max(140, Math.min(620, above >= 300 ? above : below))
       const place = rect && above < 240 && below > above ? 'below' : 'above'
       if (place === 'above') {
         return { left, bottom: rect ? Math.max(margin, vh - rect.top + 8) : margin, width, maxHeight }
@@ -897,11 +936,14 @@ window.__ModuleLoader__.load({
       } else if (phase === 'questions') {
         const qs = Array.isArray(state.questions) ? state.questions : []
         body = h('div', { style: S.body, 'data-opt-questions': '1' },
-          h('p', { style: { ...S.text, fontWeight: 500 } }, t('questionsTitle')),
+          h('p', { style: S.sectionTitle }, t('questionsTitle')),
           h('p', { style: S.hint }, t('questionsHint')),
           h('div', { style: S.questionList },
             qs.map((q, i) => h('div', { key: i, style: S.questionItem },
-              h('label', { style: S.questionLabel, htmlFor: `dsh-po-q-${i}` }, q),
+              h('div', { style: S.questionHead },
+                h('span', { style: S.questionIndex, 'aria-hidden': 'true' }, String(i + 1)),
+                h('label', { style: S.questionLabel, htmlFor: `dsh-po-q-${i}` }, q),
+              ),
               h('input', {
                 id: `dsh-po-q-${i}`, type: 'text', style: S.questionInput,
                 value: answers[i] || '', placeholder: t('questionPlaceholder'),
@@ -920,7 +962,7 @@ window.__ModuleLoader__.load({
         )
       } else if (phase === 'empty') {
         body = h('div', { style: S.body },
-          h('p', { style: { ...S.text, fontWeight: 500 } }, t('emptyTitle')),
+          h('p', { style: S.sectionTitle }, t('emptyTitle')),
           h('p', { style: S.hint }, t('emptyHint')),
           h('div', { style: S.actions }, h('span', { style: S.spacer }),
             h('button', { type: 'button', style: { ...S.btn, ...S.btnGhost }, onClick: onClose }, t('close'))),
@@ -983,7 +1025,7 @@ window.__ModuleLoader__.load({
         )
       } else if (phase === 'replaced') {
         body = h('div', { style: S.body, role: 'status', 'aria-live': 'polite' },
-          h('p', { style: { ...S.text, fontWeight: 500 } }, t('replacedTitle')),
+          h('p', { style: S.sectionTitle }, t('replacedTitle')),
           h('p', { style: S.hint }, t('replacedHint')),
           h('div', { style: S.actions },
             h('span', { style: S.spacer }),
@@ -994,7 +1036,7 @@ window.__ModuleLoader__.load({
         )
       } else if (phase === 'undone') {
         body = h('div', { style: S.body, role: 'status', 'aria-live': 'polite' },
-          h('p', { style: { ...S.text, fontWeight: 500 } }, t('undoTitle')),
+          h('p', { style: S.sectionTitle }, t('undoTitle')),
           h('p', { style: S.hint }, t('undoHint')),
           h('div', { style: S.actions }, h('span', { style: S.spacer }),
             h('button', { type: 'button', style: { ...S.btn, ...S.btnPrimary }, onClick: onClose }, t('close'))),
@@ -1007,14 +1049,14 @@ window.__ModuleLoader__.load({
         ...(position.top !== undefined ? { top: position.top } : { bottom: position.bottom }) }
 
       return React.createElement(React.Fragment, null,
-        h('style', null, '@keyframes dsh-po-spin{to{transform:rotate(360deg)}}'),
+        h('style', null, PANEL_CSS),
         require('react-dom').createPortal(
           h('div', {
             ref: panelRef, style, role: 'dialog', 'aria-label': titleText, 'aria-labelledby': titleId,
             'aria-modal': 'false', 'data-prompt-optimizer-panel': phase, tabIndex: -1,
           },
           h('div', { style: S.header },
-            h('span', { style: { flex: 'none', color: 'var(--dsw-alias-brand-primary)', display: 'inline-flex' } }, h(SparkIcon, { size: 15 })),
+            h('span', { style: S.sparkBadge }, h(SparkIcon, { size: 15 })),
             h('h3', { id: titleId, style: S.title }, titleText),
             h('button', { type: 'button', style: S.iconBtn, 'aria-label': phase === 'busy' ? t('cancel') : t('close'), title: phase === 'busy' ? t('cancel') : t('close'), onClick: headerClose }, h(CloseIcon)),
           ),
