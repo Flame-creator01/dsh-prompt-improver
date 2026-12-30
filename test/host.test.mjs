@@ -667,6 +667,8 @@ function mk(config, { agent, selection } = {}) {
   assert.match(calls[5][1].system, /本次改写强度：标准/)
   assert.equal(std.mode.cards.length, 4)
   assert.match(calls[5][1].system, /有意义的澄清/)
+  assert.match(calls[5][1].system, /至少有三处看得见的实质改善/)
+  assert.match(calls[5][1].system, /选用哪些技术栈/)
   assert.match(calls[5][1].system, /硬性上限：不超过 24 个字符/)
   assert.match(calls[5][1].system, /这个模式的要求/)
   assert.match(calls[5][1].system, /本次选用的技巧卡/)
@@ -682,10 +684,10 @@ function mk(config, { agent, selection } = {}) {
   assert.match(SYSTEM_PROMPT, /深化应在原意范围内明显细化/)
   // 短稿不再套 +40 字的大下限；长稿才由倍率主导。
   assert.equal(targetCharsFor(9, 'light'), 20)
-  assert.equal(targetCharsFor(9, 'standard'), 25)
+  assert.equal(targetCharsFor(9, 'standard'), 27)
   assert.equal(targetCharsFor(9, 'deep'), 180)
   assert.equal(targetCharsFor(100, 'light'), 150)
-  assert.equal(targetCharsFor(100, 'standard'), 200)
+  assert.equal(targetCharsFor(100, 'standard'), 300)
   assert.equal(targetCharsFor(100, 'deep'), 500)
 }
 

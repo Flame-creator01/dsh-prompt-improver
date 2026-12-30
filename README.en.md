@@ -126,14 +126,14 @@ The panel tracks the character count against a target for each level, and shows 
 | Intensity | Behavior | Technique cards | Target length |
 |---|---|---|---|
 | **Light** | Light polish and disambiguation: fix grammar, typos, repetition and vague wording while keeping the original phrasing and length; return clear drafts unchanged. | Up to 2 | target ≤ 1.5× original |
-| **Standard** (default) | Meaningful but restrained improvement: make the implied deliverable, desired effect or necessary limits explicit; invent nothing and add no template or full skeleton. | Up to 4 | target ≤ 2.0× original |
+| **Standard** (default) | Substantive but still restrained improvement: at least three visible clarifications or additions (deliverable, desired effect, necessary limits, obvious stack choices, etc.); invent nothing and add no template or full skeleton. | Up to 4 | target ≤ 3.0× original |
 | **Thorough** | **Restructure with a professional prompt template**: role, task, background/audience, requirements and constraints, output format, plus the mode’s validation, teaching or research sections. Enable full rules, template and all cards; forbid invention and unrelated padding. | All | target ≤ 5× original |
 
-For an N-character draft, the target is `max(level floor, N + level cushion, round(N × level ratio))`: Light has a 20-character floor and +8 cushion; Standard 24 and +16; Thorough 180 and +100. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
+For an N-character draft, the target is `max(level floor, N + level cushion, round(N × level ratio))`: Light has a 20-character floor and +8 cushion; Standard 24 and +16 (ratio 3.0); Thorough 180 and +100. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
 
-All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; Thorough is restored to a full professional prompt template: it must fill in every section of the chosen mode’s template — role/perspective, task, background and purpose, requirements and constraints, output format — turning a short draft into a substantial multi-section prompt. Its length budget is raised accordingly (a short draft gets an 180-character cap). Standard stays restrained and makes only meaningful clarification without a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
+All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; Thorough is restored to a full professional prompt template: it must fill in every section of the chosen mode’s template — role/perspective, task, background and purpose, requirements and constraints, output format — turning a short draft into a substantial multi-section prompt. Its length budget is raised accordingly (a short draft gets an 180-character cap). Standard stays restrained, asks for at least three visible substantive improvements, and may spell out obvious delivery goals, stack choices or format without using a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
 
-**How to pick a level**: the draft already names the audience, content and tone but is wordy or vague → Light; the task is clear but one key deliverable or acceptance criterion is missing → Standard; you only have a broad idea and are happy for the executing model to decide implementation details, so a full role/context/constraints/output structure helps → Thorough. Do not use Thorough on a request that is already clear, and do not expect Light to rescue a task that was never specified.
+**How to pick a level**: the draft already names the audience, content and tone but is wordy or vague → Light; the task is clear but several key deliverables, stack choices or acceptance details are missing → Standard; you only have a broad idea and are happy for the executing model to decide implementation details, so a full role/context/constraints/output structure helps → Thorough. Do not use Thorough on a request that is already clear, and do not expect Light to rescue a task that was never specified.
 
 ## Modes and the knowledge base
 
@@ -156,9 +156,9 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-The three runs below were generated on **2026-12-28** with plugin **1.5.0** on DSH `0.4.0-rc.1`, using the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode. They deliberately use **three different drafts**, each paired with the intensity that actually fits it. Outputs are verbatim; all stayed within their targets, so automatic tightening was not triggered.
+The three runs below were generated on **2026-12-28** on DSH `0.4.0-rc.1` with a real model, using the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode. The Light and Thorough runs came from plugin **1.5.0** (1.5.1 does not change those levels), while the Standard run was re-measured with **1.5.1**. They deliberately use **three different drafts**, each paired with the intensity that actually fits it. Outputs are verbatim; all stayed within their targets, so automatic tightening was not triggered.
 
-**The point: intensity is not a “how much to rewrite” dial for one sentence — it is chosen by the state of the task.** Use Light when the draft is already clear; Standard when the task is clear but one key deliverable is missing; Thorough when all you have is a broad idea and you are happy to let the executing model make implementation choices.
+**The point: intensity is not a “how much to rewrite” dial for one sentence — it is chosen by the state of the task.** Use Light when the draft is already clear; Standard when the task is clear but several key deliverables are missing; Thorough when all you have is a broad idea and you are happy to let the executing model make implementation choices.
 
 ### Light · the draft is already clear, just tighten it
 
@@ -171,16 +171,16 @@ The three runs below were generated on **2026-12-28** with plugin **1.5.0** on D
 
 Why Light: the audience, required content and tone are already stated; the draft is simply wordy. The rewrite compresses “什么时候请假、为什么请假” into “请假时间和原因” and removes redundancy without adding a single new requirement — it even gets shorter. Cards used: clarity/directness and context/motivation.
 
-### Standard · the task is clear but one key deliverable is missing
+### Standard · the task is clear but several key deliverables are missing
 
 - Draft (27 chars): `帮我做个记账工具，能导入微信账单，月底告诉我钱花哪了。` (build me a bookkeeping tool that imports WeChat bills and tells me at month end where my money went)
-- Improved (35 chars, 1.30×, target ≤ 54 chars; General mode, 4 cards):
+- Improved (47 chars, 1.74×, target ≤ 81 chars; General mode, 4 cards):
 
 ```text
-帮我做个记账工具：能导入微信账单，月底按类别汇总支出，告诉我钱花哪了。
+帮我做个自己用的记账工具：能导入微信账单，按类别汇总支出，月底输出分类报告，告诉我钱花在哪了。
 ```
 
-Why Standard: the task and data source are clear, but “tell me where the money went” does not say how the tool should present that. Standard turns it into “summarize spending by category at month end” — one substantive clarification grounded in the original intent, without choosing a platform, tech stack or UI, and still in one sentence. Cards used: clarity/directness, context/motivation, structure and output format.
+Why Standard: the task and data source are clear, but the usage context, how spending should be presented and what arrives at month end are vague. Standard adds three substantive details grounded in the original intent — “for my own use”, “summarize spending by category” and “output a categorized report at month end” — turning “where the money went” into an actionable report. It is still one sentence with no template, and it does not choose a platform or UI for the user. Cards used: clarity/directness, context/motivation, structure and output format.
 
 ### Thorough · a broad idea that benefits from a professional template
 
