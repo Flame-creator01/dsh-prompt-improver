@@ -60,6 +60,10 @@ assert.deepEqual(parseQuestions('这里没有提问。'), [])
 assert.deepEqual(normalizeClarifications([{ question: ' q ', answer: ' a ' }, { answer: '  ' }, null]), [{ question: 'q', answer: 'a' }])
 assert.match(QUESTIONS_SYSTEM_PROMPT, /最多 4 个问题/)
 assert.match(QUESTIONS_SYSTEM_PROMPT, /JSON 字符串数组/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /不要问关于提示词写法或措辞的元问题/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /是否需要明确禁止交付代码、只交付对应产物/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /交付物默认就是任务对应的实际产物/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /不要问“希望交付什么形式/)
 
 // charCount: 按码点，emoji 算 1 个字符
 assert.equal(charCount('😀'), 1)
