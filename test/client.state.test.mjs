@@ -684,19 +684,33 @@ assert.match(textOf(overNode), /≤ 1\.6×/)
   assert.equal(panel.props['data-prompt-optimizer-panel'], 'busy')
   assert.match(textOf(panel), /正在准备几个问题/)
 
-  reply(pendingQuestions, { ok: true, questions: ['你主要在电脑还是手机上使用？', '需要哪些日程功能？'] })
+  reply(pendingQuestions, { ok: true, questions: [
+    { question: '你主要在什么设备上使用？', options: ['电脑浏览器', '手机', '两者都要'], multiple: false },
+    { question: '需要哪些日程功能？', options: ['新增/编辑/删除', '分类筛选', '到期提醒'], multiple: true },
+  ] })
   await wait(20)
   tree = runtime.rerender()
   panel = byPanel(tree)
   assert.equal(panel.props['data-prompt-optimizer-panel'], 'questions')
   assert.match(textOf(panel), /先确认几个问题/)
-  assert.match(textOf(panel), /你主要在电脑还是手机上使用？/)
-  const qInput = find(panel, n => n.type === 'input' && n.props && n.props.id === 'dsh-po-q-0')
-  assert.ok(qInput, '问题输入框存在')
-  qInput.props.onChange({ target: { value: '电脑浏览器' } })
+  assert.match(textOf(panel), /你主要在什么设备上使用？/)
+  const optionBtn = (t, label) => find(t, n => n.type === 'button' && n.props && n.props['data-opt-option'] === label)
+  const device = optionBtn(panel, '电脑浏览器')
+  assert.ok(device, '单选题选项存在')
+  assert.equal(device.props.role, 'radio')
+  device.props.onClick()
   await wait(20)
   tree = runtime.rerender()
   panel = byPanel(tree)
+  assert.equal(optionBtn(panel, '电脑浏览器').props['aria-checked'], 'true', '单选选中')
+  for (const label of ['新增/编辑/删除', '到期提醒']) {
+    optionBtn(panel, label).props.onClick()
+    await wait(20)
+    tree = runtime.rerender()
+    panel = byPanel(tree)
+  }
+  assert.equal(optionBtn(panel, '新增/编辑/删除').props['aria-checked'], 'true')
+  assert.equal(optionBtn(panel, '分类筛选').props['aria-checked'], 'false')
   const submit = find(panel, n => n.type === 'button' && n.props && n.props['data-opt-action'] === 'submit-answers')
   assert.ok(submit, '提交回答按钮存在')
   submit.props.onClick()
@@ -704,12 +718,15 @@ assert.match(textOf(overNode), /≤ 1\.6×/)
   tree = runtime.rerender()
   const optCall = calls.filter(c => c.url.endsWith('/optimize')).pop()
   assert.ok(optCall, '回答后发起 optimize')
-  assert.deepEqual(optCall.body.payload.args.clarifications, [{ question: '你主要在电脑还是手机上使用？', answer: '电脑浏览器' }])
+  assert.deepEqual(optCall.body.payload.args.clarifications, [
+    { question: '你主要在什么设备上使用？', answer: '电脑浏览器' },
+    { question: '需要哪些日程功能？', answer: '新增/编辑/删除、到期提醒' },
+  ])
   reply(pendingOptimize, {
     ok: true, prompt: '# 任务\n做一个日程管理器', model: { provider: 'p', model: 'm' },
     mode: { requested: 'auto', resolved: 'general', label: { zh: '通用', en: 'General' }, cards: [] },
     intensity: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5 },
-    metrics: { fromChars: 10, toChars: 16, ratio: 1.6, targetMaxChars: 180, withinTarget: true },
+    metrics: { fromChars: 10, toChars: 16, ratio: 1.6, targetMaxChars: 240, withinTarget: true },
   })
   await wait(20)
   tree = runtime.rerender()
@@ -729,7 +746,7 @@ assert.match(textOf(overNode), /≤ 1\.6×/)
   trigger.props.onClick()
   await wait()
   tree = runtime.rerender()
-  reply(pendingQuestions, { ok: true, questions: ['需要哪些日程功能？'] })
+  reply(pendingQuestions, { ok: true, questions: [{ question: '需要哪些日程功能？', options: ['新增/编辑/删除', '到期提醒'], multiple: true }] })
   await wait(20)
   tree = runtime.rerender()
   panel = byPanel(tree)
@@ -745,7 +762,7 @@ assert.match(textOf(overNode), /≤ 1\.6×/)
     ok: true, prompt: '# 任务\n做一个日程管理器', model: { provider: 'p', model: 'm' },
     mode: { requested: 'auto', resolved: 'general', label: { zh: '通用', en: 'General' }, cards: [] },
     intensity: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5 },
-    metrics: { fromChars: 10, toChars: 16, ratio: 1.6, targetMaxChars: 180, withinTarget: true },
+    metrics: { fromChars: 10, toChars: 16, ratio: 1.6, targetMaxChars: 240, withinTarget: true },
   })
   await wait(20)
   runtime.unmount()

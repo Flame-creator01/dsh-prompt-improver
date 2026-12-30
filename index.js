@@ -46,7 +46,7 @@ export const SYSTEM_PROMPT = [
 export const INTENSITIES = Object.freeze({
   light: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.5, cards: 2, floor: 20, cushion: 8 },
   standard: { id: 'standard', label: { zh: '标准', en: 'Standard' }, maxRatio: 3.0, cards: 4, floor: 24, cushion: 16 },
-  deep: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5.0, cards: 99, floor: 240, cushion: 100 },
+  deep: { id: 'deep', label: { zh: '深化', en: 'Thorough' }, maxRatio: 5.0, cards: 99, floor: 260, cushion: 100 },
   // 兼容别名
   conservative: { id: 'light', label: { zh: '轻改', en: 'Light' }, maxRatio: 1.5, cards: 2, floor: 20, cushion: 8 },
 })
@@ -127,20 +127,22 @@ export function buildCompressRequest(draft, candidate, targetMaxChars) {
   return { system, text }
 }
 
-/** 深化档优化前向用户提问：只生成影响交付结果的关键问题。 */
+/** 深化档优化前向用户提问：只生成影响交付结果的关键问题，并以选择题形式给出选项。 */
 export const QUESTIONS_SYSTEM_PROMPT = [
   '你是提示词编辑。用户准备把一段草稿改写成交给 Agent 执行的提示词。',
   '在改写前，请判断为了写出具体、可执行的提示词，还需要向用户确认哪些关键信息；最多 4 个问题，通常 2–3 个就够。',
   '- 只问真正影响结果、且草稿没有说明的**任务本身**的信息，例如使用场景或平台、必须包含的功能、内容范围、受众或必须遵守的限制。',
+  '- 每个问题都必须改成选择题，给出 2–4 个具体选项；选项要覆盖常见答案，互不重复，不要让用户自己写长答案。',
+  '- 可以用 multiple 标记多选：涉及功能清单、内容范围等可以同时成立的问题设为 true；平台、保存方式等互斥问题设为 false。',
   '- 不要问草稿已经写明的内容，也不要问可以由你或执行者合理决定的技术栈、实现细节、默认篇幅。',
   '- 不要问关于提示词写法或措辞的元问题，例如“是否需要明确禁止交付代码、只交付对应产物”“是否需要强调交付物是实际产物”“是否需要补充技术栈”“是否需要更多细节”。交付物默认就是任务对应的实际产物，不需要向用户确认是否禁止代码。',
   '- 不要问“希望交付什么形式（代码、网页、程序还是文档）”这类问题；交付载体按任务和平台常识决定，平台不确定时只问使用设备或场景。',
-  '- 每个问题一句简短的话，使用与草稿相同的语言，直接可回答，不要编号。',
+  '- 每个问题一句简短的话，使用与草稿相同的语言，不要编号。',
   '- 如果草稿已经足够清楚，不需要提问，返回空数组。',
-  '只输出一个 JSON 字符串数组，例如 ["你主要在电脑还是手机上使用？","必须支持哪些日程类型？"]。不要输出其他内容。',
+  '只输出一个 JSON 数组，每项形如 {"question":"问题","options":["选项A","选项B"],"multiple":false}。例如 [{"question":"你主要在什么设备上使用？","options":["电脑浏览器","手机","两者都要"],"multiple":false},{"question":"必须支持哪些功能？","options":["新增/编辑/删除","分类筛选","到期提醒"],"multiple":true}]。不要输出其他内容。',
 ].join('\n')
 
-/** 解析提问结果：优先按 JSON 字符串数组读取，失败时退回逐行问题。 */
+/** 解析提问结果：读取 {question, options, multiple}；旧式字符串问题保留为无选项的兜底输入。 */
 export function parseQuestions(raw) {
   let text = String(raw ?? '').trim()
   text = text.replace(/^```[a-zA-Z0-9_-]*\s*\n?/, '').replace(/\n?```$/, '').trim()
@@ -157,9 +159,20 @@ export function parseQuestions(raw) {
   }
   const out = []
   for (const item of list) {
-    if (typeof item !== 'string') continue
-    const q = item.trim()
-    if (q && !out.includes(q)) out.push(q)
+    let question = ''
+    let options = []
+    let multiple = false
+    if (typeof item === 'string') {
+      question = item.trim()
+    } else if (item && typeof item === 'object') {
+      question = typeof item.question === 'string' ? item.question.trim() : ''
+      if (Array.isArray(item.options)) {
+        options = [...new Set(item.options.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean))].slice(0, 8)
+      }
+      multiple = item.multiple === true || item.multi === true
+    }
+    if (!question || out.some(x => x.question === question)) continue
+    out.push({ question, options, multiple })
     if (out.length >= 4) break
   }
   return out

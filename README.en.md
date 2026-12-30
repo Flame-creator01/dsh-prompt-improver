@@ -127,11 +127,11 @@ The panel tracks the character count against a target for each level, and shows 
 |---|---|---|---|
 | **Light** | Light polish and disambiguation: fix grammar, typos, repetition and vague wording while keeping the original phrasing and length; return clear drafts unchanged. | Up to 2 | target ≤ 1.5× original |
 | **Standard** (default) | Substantive but still restrained improvement: at least three visible clarifications or additions (deliverable, desired effect, necessary limits, obvious stack choices, etc.); invent nothing and add no template or full skeleton. | Up to 4 | target ≤ 3.0× original |
-| **Thorough** | **Restructure with a professional prompt template**: role, task, background/audience, stack (where applicable), requirements and constraints, deliverable and output format, plus the mode’s validation, teaching or research sections. Before optimizing it asks up to 4 key questions (skippable); the optimizer may choose a sensible stack; deliverables are the actual artifacts the Agent should produce, not “full code” or implementation notes. Enable full rules, template and all cards. | All | target ≤ 5× original |
+| **Thorough** | **Restructure with a professional prompt template**: role, task, background/audience, stack (where applicable), requirements and constraints, deliverable and output format, plus the mode’s validation, teaching or research sections. Before optimizing it asks up to 4 multiple-choice questions (single or multi-select, skippable); the optimizer may choose a sensible stack; deliverables are the actual artifacts the Agent should produce, not “full code” or implementation notes. Enable full rules, template and all cards. | All | target ≤ 5× original |
 
-For an N-character draft, the target is `max(level floor, N + level cushion, round(N × level ratio))`: Light has a 20-character floor and +8 cushion; Standard 24 and +16 (ratio 3.0); Thorough 240 and +100. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
+For an N-character draft, the target is `max(level floor, N + level cushion, round(N × level ratio))`: Light has a 20-character floor and +8 cushion; Standard 24 and +16 (ratio 3.0); Thorough 260 and +100. The prompt and the panel use the same number; the old 40-character allowance for short drafts is gone.
 
-All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; Thorough is restored to a full professional prompt template: it must fill in every section of the chosen mode’s template — role/perspective, task, background and purpose, requirements and constraints, deliverable and output format — turning a short draft into a substantial multi-section prompt. Its length budget is raised accordingly (a short draft gets a 240-character cap). Thorough asks up to 4 key questions before optimizing (skippable); they concern the task itself (usage scenario, required features, scope and limits), not prompt wording or meta questions such as whether to forbid code. It uses the answers as supplementary context, may choose a sensible stack and writes it into the prompt, and states the actual artifact the Agent should deliver (a runnable app/site, a document or report) rather than “full code” or implementation notes. Standard stays restrained, asks for at least three visible substantive improvements, and may spell out obvious delivery goals, stack choices or format without using a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
+All three levels inject relevant technique cards for the mode: Light takes up to 2 plus one sentence of domain focus; Standard takes up to 4 and restores the full mode rules without the full skeleton; Thorough is restored to a full professional prompt template: it must fill in every section of the chosen mode’s template — role/perspective, task, background and purpose, requirements and constraints, deliverable and output format — turning a short draft into a substantial multi-section prompt. Its length budget is raised accordingly (a short draft gets a 260-character cap). Thorough asks up to 4 multiple-choice questions (single or multi-select) before optimizing (skippable); they concern the task itself (usage scenario, required features, scope and limits), not prompt wording or meta questions such as whether to forbid code. It uses the answers as supplementary context, may choose a sensible stack and writes it into the prompt, and states the actual artifact the Agent should deliver (a runnable app/site, a document or report) rather than “full code” or implementation notes. Standard stays restrained, asks for at least three visible substantive improvements, and may spell out obvious delivery goals, stack choices or format without using a template. If the first draft still exceeds the target, the Host makes one automatic tighten pass with the same model — only when over the limit, costing one extra model call — removing padding and invented content while keeping helpful clarification. Intensity preference is saved in `localStorage`.
 
 **How to pick a level**: the draft already names the audience, content and tone but is wordy or vague → Light; the task is clear but several key deliverables, stack choices or acceptance details are missing → Standard; you only have a broad idea and are happy for the executing model to decide implementation details, so a full role/context/stack/constraints/deliverable structure helps → Thorough. Do not use Thorough on a request that is already clear, and do not expect Light to rescue a task that was never specified.
 
@@ -156,7 +156,7 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-The three runs below are real-model outputs using the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode. They deliberately use **three different drafts**, each paired with the intensity that actually fits it. The Light and Standard runs were generated on **2026-12-28** on DSH `0.4.0-rc.1` (plugins 1.5.0 / 1.5.1); the Thorough run was re-measured on **2026-12-30** with plugin **1.6.0** on DSH `0.4.1-alpha.1` (the model’s four pre-optimization questions were answered). Outputs are verbatim; all stayed within their targets, so automatic tightening was not triggered.
+The three runs below are real-model outputs using the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode. They deliberately use **three different drafts**, each paired with the intensity that actually fits it. The Light and Standard runs were generated on **2026-12-28** on DSH `0.4.0-rc.1` (plugins 1.5.0 / 1.5.1); the Thorough run was re-measured on **2026-12-30** with plugin **1.6.3** on DSH `0.4.1-alpha.1` (the model’s three pre-optimization multiple-choice questions were answered). Outputs are verbatim; all stayed within their targets, so automatic tightening was not triggered.
 
 **The point: intensity is not a “how much to rewrite” dial for one sentence — it is chosen by the state of the task.** Use Light when the draft is already clear; Standard when the task is clear but several key deliverables are missing; Thorough when all you have is a broad idea and you are happy to let the executing model make implementation choices.
 
@@ -185,28 +185,29 @@ Why Standard: the task and data source are clear, but the usage context, how spe
 ### Thorough · a broad idea that benefits from a professional template
 
 - Draft (10 chars): `帮我做一个日程管理器` (build me a schedule manager)
-- Before optimizing, the model asked 4 questions (skippable). The answers used here: web app for a desktop browser; add/edit/delete/view schedules, filter by date and category, due reminders; local storage only, no login or multi-device sync; deliver a directly runnable web app.
-- Improved (236 chars, 23.60×, target ≤ 240 chars; General mode, all cards):
+- Before optimizing, the model asked multiple-choice questions (skippable). The selections used here: desktop browser web app; add/edit/delete schedules and due reminders; local browser storage only.
+- Improved (259 chars, 25.90×, target ≤ 260 chars; General mode, all cards):
 
 ```text
 # 角色
-你是前端工程师，实现可离线运行的日程管理网页。
+你是前端工程师，负责交付可直接运行的单页日程管理器。
 
 # 任务
-交付一个电脑浏览器直接打开即可运行的日程管理网页程序。
+用原生 HTML/CSS/JavaScript 制作电脑浏览器网页，数据仅存 localStorage，支持新增、编辑、删除日程及到期提醒。
 
 # 背景与目标
-供个人在本地管理日程；数据仅存浏览器本地，无需登录与多设备同步。
+供个人在本机管理日程，刷新后数据保留，操作直观。
 
 # 要求
-1. 支持新增、编辑、删除、查看日程；按日期和分类筛选；到期提醒。
-2. 技术栈：原生 HTML/CSS/JS，数据用 localStorage 保存，界面简洁、操作反馈即时。
+1. 表单含标题、日期时间；列表按时间排序。
+2. 到期或临近时页面提示，并请求权限发浏览器通知。
+3. 无框架、无后端，数据不离开本机。
 
 # 输出格式
-输出完整可运行 HTML/CSS/JS 文件，打开即用。
+交付单个 index.html，打开即用；附 3 行内运行说明。
 ```
 
-Why Thorough: this is only a broad idea — it says nothing about the role, feature scope, stack, data storage or delivery format. Thorough first asks the model for up to 4 questions and, after the answers, expands the draft with the professional template into role, task, background and goal, requirements and output format. The optimizer chooses the stack — plain HTML/CSS/JS with localStorage — and the deliverable is a directly runnable web app, not “full code” or implementation notes. Actual output varies with the model, device and settings.
+Why Thorough: this is only a broad idea — it says nothing about the role, feature scope, stack, data storage or delivery format. Thorough first asks multiple-choice questions about platform, features and storage, then expands the draft with the professional template into role, task, background and goal, requirements and output format. The optimizer chooses the stack — plain HTML/CSS/JavaScript with localStorage — and the deliverable is a directly openable single-page web app, not “full code” or implementation notes. Actual output varies with the model, device and settings.
 
 ## Configuration
 

@@ -43,7 +43,7 @@ window.__ModuleLoader__.load({
         questionsLoadingTitle: '正在准备几个问题…',
         questionsLoadingHint: '模型先看看草稿还缺哪些关键信息。',
         questionsTitle: '先确认几个问题',
-        questionsHint: '回答会用于本次优化；也可以跳过，直接优化。',
+        questionsHint: '选择会用于本次优化；也可以跳过，直接优化。',
         questionPlaceholder: '输入你的回答（可留空）',
         skipQuestions: '跳过，直接优化',
         submitAnswers: '回答并优化',
@@ -130,7 +130,7 @@ window.__ModuleLoader__.load({
         questionsLoadingTitle: 'Preparing a few questions…',
         questionsLoadingHint: 'The model is checking which key details the draft is missing.',
         questionsTitle: 'A few quick questions',
-        questionsHint: 'Your answers will be used for this rewrite. You can also skip and improve directly.',
+        questionsHint: 'Your selections will be used for this rewrite. You can also skip and improve directly.',
         questionPlaceholder: 'Type your answer (optional)',
         skipQuestions: 'Skip and improve',
         submitAnswers: 'Answer and improve',
@@ -703,6 +703,31 @@ window.__ModuleLoader__.load({
         border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
         borderRadius: 'var(--dsw-radius-sm, 10px)', outline: 'none',
       },
+      optionList: { display: 'flex', flexWrap: 'wrap', gap: 8 },
+      option: {
+        display: 'inline-flex', alignItems: 'center', gap: 7, minHeight: 32, padding: '6px 10px', font: 'inherit',
+        fontSize: 12.5, lineHeight: 1.35, textAlign: 'left',
+        color: 'var(--dsw-alias-label-primary)',
+        background: 'var(--dsw-alias-bg-layer-1, transparent)',
+        border: '0.5px solid var(--dsw-alias-border-l2, transparent)',
+        borderRadius: 'var(--dsw-radius-sm, 10px)', cursor: 'pointer',
+      },
+      optionSelected: {
+        color: 'var(--dsw-alias-brand-primary)',
+        borderColor: 'color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent)',
+        background: 'color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent)',
+      },
+      optionMark: {
+        flex: 'none', width: 16, height: 16, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        borderRadius: 999, border: '1px solid var(--dsw-alias-border-l3, currentColor)',
+        fontSize: 10, lineHeight: 1, boxSizing: 'border-box',
+      },
+      optionMarkMulti: { borderRadius: 4 },
+      optionMarkOn: {
+        color: 'var(--dsw-alias-bg-base, #fff)',
+        background: 'var(--dsw-alias-brand-primary)',
+        borderColor: 'var(--dsw-alias-brand-primary)',
+      },
       // ---- 面板内的设置行（模式 / 强度） ----
       settingsRow: {
         display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
@@ -810,6 +835,16 @@ window.__ModuleLoader__.load({
         return { left, bottom: rect ? Math.max(margin, vh - rect.top + 8) : margin, width, maxHeight }
       }
       return { left, top: rect ? Math.min(vh - margin, rect.bottom + 8) : margin, width, maxHeight }
+    }
+
+    /** 把 Host 返回的问题统一成 {question, options, multiple}；旧式字符串问题退回文本输入。 */
+    function normalizeQuestion(raw) {
+      if (typeof raw === 'string') return { question: raw.trim(), options: [], multiple: false }
+      const question = typeof raw?.question === 'string' ? raw.question.trim() : ''
+      const options = Array.isArray(raw?.options)
+        ? [...new Set(raw.options.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean))].slice(0, 8)
+        : []
+      return { question, options, multiple: raw?.multiple === true }
     }
 
     // ---------- 面板组件 ----------
@@ -934,28 +969,62 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', style: { ...S.btn, ...S.btnGhost }, onClick: onCancel }, t('cancel'))),
         )
       } else if (phase === 'questions') {
-        const qs = Array.isArray(state.questions) ? state.questions : []
+        const qs = (Array.isArray(state.questions) ? state.questions : []).map(normalizeQuestion).filter(q => q.question)
+        const answerOf = (q, value) => {
+          if (q.options.length === 0) return typeof value === 'string' ? value.trim() : ''
+          if (q.multiple) return Array.isArray(value) ? value.join('、') : ''
+          return typeof value === 'string' ? value : ''
+        }
         body = h('div', { style: S.body, 'data-opt-questions': '1' },
           h('p', { style: S.sectionTitle }, t('questionsTitle')),
           h('p', { style: S.hint }, t('questionsHint')),
           h('div', { style: S.questionList },
-            qs.map((q, i) => h('div', { key: i, style: S.questionItem },
-              h('div', { style: S.questionHead },
-                h('span', { style: S.questionIndex, 'aria-hidden': 'true' }, String(i + 1)),
-                h('label', { style: S.questionLabel, htmlFor: `dsh-po-q-${i}` }, q),
-              ),
-              h('input', {
-                id: `dsh-po-q-${i}`, type: 'text', style: S.questionInput,
-                value: answers[i] || '', placeholder: t('questionPlaceholder'),
-                onChange: (event) => setAnswers((prev) => ({ ...prev, [i]: event.target.value })),
-              }),
-            )),
+            qs.map((q, i) => {
+              const value = answers[i]
+              const multiple = q.multiple
+              return h('div', { key: i, style: S.questionItem },
+                h('div', { style: S.questionHead },
+                  h('span', { style: S.questionIndex, 'aria-hidden': 'true' }, String(i + 1)),
+                  q.options.length > 0
+                    ? h('span', { style: S.questionLabel }, q.question)
+                    : h('label', { style: S.questionLabel, htmlFor: `dsh-po-q-${i}` }, q.question),
+                ),
+                q.options.length > 0
+                  ? h('div', { style: S.optionList, role: multiple ? 'group' : 'radiogroup', 'aria-label': q.question },
+                      q.options.map((opt, j) => {
+                        const selected = multiple ? (Array.isArray(value) && value.includes(opt)) : value === opt
+                        return h('button', {
+                          key: j, type: 'button',
+                          role: multiple ? 'checkbox' : 'radio',
+                          'aria-checked': selected ? 'true' : 'false',
+                          style: { ...S.option, ...(selected ? S.optionSelected : null) },
+                          'data-opt-option': opt, 'data-opt-q': String(i),
+                          onClick: () => setAnswers((prev) => {
+                            if (multiple) {
+                              const cur = Array.isArray(prev[i]) ? prev[i] : []
+                              return { ...prev, [i]: cur.includes(opt) ? cur.filter(x => x !== opt) : [...cur, opt] }
+                            }
+                            return { ...prev, [i]: opt }
+                          }),
+                        },
+                          h('span', { style: { ...S.optionMark, ...(multiple ? S.optionMarkMulti : null), ...(selected ? S.optionMarkOn : null) }, 'aria-hidden': 'true' }, selected ? '✓' : ''),
+                          h('span', null, opt),
+                        )
+                      })
+                    )
+                  : h('input', {
+                      id: `dsh-po-q-${i}`, type: 'text', style: S.questionInput,
+                      value: typeof value === 'string' ? value : '', placeholder: t('questionPlaceholder'),
+                      onChange: (event) => setAnswers((prev) => ({ ...prev, [i]: event.target.value })),
+                    }),
+              )
+            }),
           ),
           h('div', { style: S.actions }, h('span', { style: S.spacer }),
             h('button', { type: 'button', style: { ...S.btn, ...S.btnGhost }, onClick: onSkipQuestions, 'data-opt-action': 'skip-questions' }, t('skipQuestions')),
             h('button', {
               type: 'button', style: { ...S.btn, ...S.btnPrimary },
-              onClick: () => onSubmitAnswers(qs.map((q, i) => ({ question: q, answer: (answers[i] || '').trim() })).filter(x => x.answer)),
+              onClick: () => onSubmitAnswers(qs.map((q, i) => ({ question: q.question, answer: answerOf(q, answers[i]) })).filter(x => x.answer)),
               'data-opt-action': 'submit-answers',
             }, t('submitAnswers')),
           ),
@@ -1220,7 +1289,7 @@ window.__ModuleLoader__.load({
             try {
               const asked = await rpc(QUESTIONS_ENDPOINT, { draft: text, sessionId: String(sessionId), mode: modeRef.current, intensity: intensityRef.current }, controller.signal)
               if (abortRef.current !== controller) return
-              const qs = Array.isArray(asked?.questions) ? asked.questions.filter(x => typeof x === 'string' && x.trim()) : []
+              const qs = Array.isArray(asked?.questions) ? asked.questions.map(normalizeQuestion).filter(q => q.question) : []
               if (qs.length > 0) {
                 setState({ phase: 'questions', questions: qs, snapshotDraft: text, source: text })
                 return

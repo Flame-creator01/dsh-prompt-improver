@@ -53,13 +53,26 @@ assert.equal(buildUserMessage('大小写 </DRAFT> 也转义').includes('</DRAFT>
 }
 
 // 问题解析：JSON 数组、代码围栏、空数组与逐行回退
-assert.deepEqual(parseQuestions('```json\n["问题一？","问题二？"]\n```'), ['问题一？', '问题二？'])
+assert.deepEqual(parseQuestions('```json\n["问题一？","问题二？"]\n```'), [
+  { question: '问题一？', options: [], multiple: false },
+  { question: '问题二？', options: [], multiple: false },
+])
 assert.deepEqual(parseQuestions('[]'), [])
-assert.deepEqual(parseQuestions('1. 问题一？\n2. 问题二？'), ['问题一？', '问题二？'])
+assert.deepEqual(parseQuestions('1. 问题一？\n2. 问题二？'), [
+  { question: '问题一？', options: [], multiple: false },
+  { question: '问题二？', options: [], multiple: false },
+])
 assert.deepEqual(parseQuestions('这里没有提问。'), [])
+assert.deepEqual(parseQuestions('```json\n[{"question":"设备？","options":["电脑","手机","电脑",""],"multiple":false},{"question":"功能？","options":["新增","提醒"],"multi":true}]\n```'), [
+  { question: '设备？', options: ['电脑', '手机'], multiple: false },
+  { question: '功能？', options: ['新增', '提醒'], multiple: true },
+])
 assert.deepEqual(normalizeClarifications([{ question: ' q ', answer: ' a ' }, { answer: '  ' }, null]), [{ question: 'q', answer: 'a' }])
 assert.match(QUESTIONS_SYSTEM_PROMPT, /最多 4 个问题/)
-assert.match(QUESTIONS_SYSTEM_PROMPT, /JSON 字符串数组/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /JSON 数组/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /每个问题都必须改成选择题/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /"options":\["选项A","选项B"\]/)
+assert.match(QUESTIONS_SYSTEM_PROMPT, /"multiple":false/)
 assert.match(QUESTIONS_SYSTEM_PROMPT, /不要问关于提示词写法或措辞的元问题/)
 assert.match(QUESTIONS_SYSTEM_PROMPT, /是否需要明确禁止交付代码、只交付对应产物/)
 assert.match(QUESTIONS_SYSTEM_PROMPT, /交付物默认就是任务对应的实际产物/)
@@ -695,8 +708,8 @@ function mk(config, { agent, selection } = {}) {
   assert.match(generalSys, /# 交付物与输出格式/)
   assert.match(generalSys, /# 技术栈与实现（如适用）/)
   assert.match(generalSys, /非技术任务可省略本节/)
-  assert.equal(deep.metrics.targetMaxChars, 240)
-  assert.match(calls[3][1].system, /硬性上限：不超过 240 个字符/)
+  assert.equal(deep.metrics.targetMaxChars, 260)
+  assert.match(calls[3][1].system, /硬性上限：不超过 260 个字符/)
   assert.doesNotMatch(SYSTEM_PROMPT, /不得编造[^。\n]*技术选型/, '技术选型由深化档规则决定，不再全局禁止')
 
   // 默认 standard；未知强度回退 standard
@@ -723,7 +736,7 @@ function mk(config, { agent, selection } = {}) {
   // 短稿不再套 +40 字的大下限；长稿才由倍率主导。
   assert.equal(targetCharsFor(9, 'light'), 20)
   assert.equal(targetCharsFor(9, 'standard'), 27)
-  assert.equal(targetCharsFor(9, 'deep'), 240)
+  assert.equal(targetCharsFor(9, 'deep'), 260)
   assert.equal(targetCharsFor(100, 'light'), 150)
   assert.equal(targetCharsFor(100, 'standard'), 300)
   assert.equal(targetCharsFor(100, 'deep'), 500)
@@ -744,7 +757,7 @@ function mk(config, { agent, selection } = {}) {
           stream: (opts) => {
             calls.push(['stream', opts])
             return (async function* () {
-              yield { type: 'text-delta', index: 0, text: '```json\n["你主要在电脑还是手机上使用？","需要哪些日程功能？"]\n```' }
+              yield { type: 'text-delta', index: 0, text: '```json\n[{"question":"你主要在什么设备上使用？","options":["电脑浏览器","手机","两者都要"],"multiple":false},{"question":"需要哪些日程功能？","options":["新增/编辑/删除","分类筛选","到期提醒"],"multiple":true}]\n```' }
               yield { type: 'finish', reason: { kind: 'stop' } }
             })()
           },
@@ -755,9 +768,14 @@ function mk(config, { agent, selection } = {}) {
   const svc = new PromptOptimizerService(ctx, resolveOptions({}))
   const out = await svc.questions('帮我做一个日程管理器', 's1')
   assert.equal(out.ok, true)
-  assert.deepEqual(out.questions, ['你主要在电脑还是手机上使用？', '需要哪些日程功能？'])
+  assert.deepEqual(out.questions, [
+    { question: '你主要在什么设备上使用？', options: ['电脑浏览器', '手机', '两者都要'], multiple: false },
+    { question: '需要哪些日程功能？', options: ['新增/编辑/删除', '分类筛选', '到期提醒'], multiple: true },
+  ])
   assert.equal(calls.length, 2)
   assert.match(calls[1][1].system, /最多 4 个问题/)
+  assert.match(calls[1][1].system, /每个问题都必须改成选择题/)
+  assert.match(calls[1][1].system, /"options":\["选项A","选项B"\]/)
   assert.match(calls[1][1].system, /不要问可以由你或执行者合理决定的技术栈/)
   assert.match(calls[1][1].messages[0].content[0].text, /<draft>\n帮我做一个日程管理器\n<\/draft>/)
   assert.equal(svc.inflight.size, 0, '完成后清理在途表')
