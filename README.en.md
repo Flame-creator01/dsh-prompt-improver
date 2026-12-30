@@ -10,7 +10,7 @@
   <a href="https://www.npmjs.com/package/@flame-creator01/dsh-prompt-improver"><img src="https://img.shields.io/npm/v/@flame-creator01/dsh-prompt-improver?style=flat-square&label=npm&color=cb3837" alt="npm version"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="license"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/stargazers"><img src="https://img.shields.io/github/stars/Flame-creator01/dsh-prompt-improver?style=flat-square" alt="GitHub stars"></a>
-  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.2_%7C%7C_%5E0.4.0--rc.1-blue?style=flat-square" alt="DSH version">
+  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.2_%7C%7C_%5E0.4.0--rc.1_%7C%7C_%5E0.4.1--alpha.1-blue?style=flat-square" alt="DSH version">
 </p>
 
 Adds an **✨ Improve prompt** button to the DeepSeek Harness composer. Write a draft, click once, and the current session model rewrites it into a clearer, more specific, more actionable prompt. The result appears in a comparison panel first; it only replaces your draft after you confirm. Nothing is auto-sent and no sent message is touched.
@@ -45,7 +45,7 @@ It helps you write a clearer prompt. It does not do the task for you and does no
 
 ## Requirements
 
-- DeepSeek Harness `^0.3.0-rc.2 || ^0.4.0-rc.1` (supports 0.3.x and 0.4.x; verified on `0.4.0-rc.1`).
+- DeepSeek Harness `^0.3.0-rc.2 || ^0.4.0-rc.1 || ^0.4.1-alpha.1` (supports 0.3.x and 0.4.x; verified on `0.4.1-alpha.1`).
 - A model selected in the session. Rewrites follow the current session model; with no model available the panel asks you to pick one instead of failing silently.
 - No extra API key: authentication goes through the DSH host gateway. The draft is sent to the model service powering the current session as the input to the rewrite request.
 
@@ -156,7 +156,7 @@ Rewriting preserves the original intent and every concrete detail, removes repet
 
 ## Examples
 
-The three runs below were generated on **2026-12-28** on DSH `0.4.0-rc.1` with a real model, using the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode. The Light and Thorough runs came from plugin **1.5.0** (1.5.1 does not change those levels), while the Standard run was re-measured with **1.5.1**. They deliberately use **three different drafts**, each paired with the intensity that actually fits it. Outputs are verbatim; all stayed within their targets, so automatic tightening was not triggered.
+The three runs below are real-model outputs using the same session model `deepseek-account / deepseek-flash` (shown as DeepSeek-V4.1-Flash in the model picker) in **Auto** mode. They deliberately use **three different drafts**, each paired with the intensity that actually fits it. The Light and Standard runs were generated on **2026-12-28** on DSH `0.4.0-rc.1` (plugins 1.5.0 / 1.5.1); the Thorough run was re-measured on **2026-12-30** with plugin **1.5.2** on DSH `0.4.1-alpha.1`. Outputs are verbatim; all stayed within their targets, so automatic tightening was not triggered.
 
 **The point: intensity is not a “how much to rewrite” dial for one sentence — it is chosen by the state of the task.** Use Light when the draft is already clear; Standard when the task is clear but several key deliverables are missing; Thorough when all you have is a broad idea and you are happy to let the executing model make implementation choices.
 
@@ -184,30 +184,29 @@ Why Standard: the task and data source are clear, but the usage context, how spe
 
 ### Thorough · a broad idea that benefits from a professional template
 
-- Draft (26 chars): `帮我做个个人博客，技术方案你定，以后我自己更新文章。` (build me a personal blog; you choose the stack; I will update the posts myself)
-- Improved (162 chars, 6.23×, target ≤ 180 chars; Writing mode, all cards):
+- Draft (10 chars): `帮我做一个日程管理器` (build me a schedule manager)
+- Improved (172 chars, 17.20×, target ≤ 180 chars; General mode, all cards):
 
 ```text
 # 角色
-资深全栈工程师
+你是资深工程师。
 
 # 任务
-为博主设计并搭建个人博客，技术方案由你自选。
+做一个可运行的日程管理器。
 
-# 背景与目的
-博主今后自行更新文章，需易上手；读者与主题[待补充：…]。
+# 背景与目标
+供个人管理日常安排，需便于后续扩展。
 
-# 内容要求
-给出可部署站点与发文流程说明；不写无关铺垫。
+# 要求
+1. 支持新增、编辑、删除、查看日程。
+2. 技术栈用[待补充：…]，数据存于[待补充：…]。
+3. 不做登录与多端同步；验收：可运行并演示增删改查。
 
 # 输出格式
-技术方案+目录结构+关键代码。
-
-# 语气与篇幅
-简洁务实，控制在[待补充：字数]。
+完整代码+运行说明，≤[待补充：字数]。
 ```
 
-Why Thorough: this is only a broad idea, and the author explicitly delegates the tech choice. Thorough expands it with the professional template into role, task, background and purpose, content requirements, output format, tone and length. “I will update the posts myself” becomes “easy to get started” and a publishing workflow requirement, while the stack remains the executor’s choice and audience, topic and length stay as `[待补充：…]` placeholders instead of invented facts. Actual output varies with the model, device and settings.
+Why Thorough: this is only a broad idea — it says nothing about the role, feature scope, stack, data storage or delivery format. Thorough expands it with the professional template into role, task, background and goal, requirements and output format: a runnable app, personal daily scheduling, add/edit/delete/view schedules and an acceptance check. Stack, storage and length remain `[待补充：…]` placeholders rather than choices made for the user. The model also added the scope limit “no login or multi-device sync”, which the draft did not state; actual output varies with the model, device and settings.
 
 ## Configuration
 

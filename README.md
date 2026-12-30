@@ -10,7 +10,7 @@
   <a href="https://www.npmjs.com/package/@flame-creator01/dsh-prompt-improver"><img src="https://img.shields.io/npm/v/@flame-creator01/dsh-prompt-improver?style=flat-square&label=npm&color=cb3837" alt="npm version"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="license"></a>
   <a href="https://github.com/Flame-creator01/dsh-prompt-improver/stargazers"><img src="https://img.shields.io/github/stars/Flame-creator01/dsh-prompt-improver?style=flat-square" alt="GitHub stars"></a>
-  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.2_%7C%7C_%5E0.4.0--rc.1-blue?style=flat-square" alt="DSH version">
+  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.2_%7C%7C_%5E0.4.0--rc.1_%7C%7C_%5E0.4.1--alpha.1-blue?style=flat-square" alt="DSH version">
 </p>
 
 在 DeepSeek Harness 的输入框里加一枚 **✨ 优化提示词** 按钮：写好草稿，点一下，用当前会话的模型把草稿改写成更清晰、更具体、更可执行的提示词。结果先在对比面板里给你看，确认后才替换输入框；不会自动发送，也不会改动已发送的消息。
@@ -45,7 +45,7 @@
 
 ## 前置条件
 
-- DeepSeek Harness `^0.3.0-rc.2 || ^0.4.0-rc.1`（兼容 0.3.x 与 0.4.x，已在 `0.4.0-rc.1` 上验证）。
+- DeepSeek Harness `^0.3.0-rc.2 || ^0.4.0-rc.1 || ^0.4.1-alpha.1`（兼容 0.3.x 与 0.4.x，已在 `0.4.1-alpha.1` 上验证）。
 - 会话里已选择可用模型。改写跟随会话当前模型；没有可选模型时面板会提示先选模型，不会静默失败。
 - 无需额外 API key：鉴权走 DSH 宿主网关。草稿会作为改写请求发送给当前会话所用的模型服务。
 
@@ -156,7 +156,7 @@ dsh plugin --profile desktop remove @flame-creator01/dsh-prompt-improver   # 卸
 
 ## 改写示例
 
-下面三条是 **2026-12-28** 在 DSH `0.4.0-rc.1` 上用真实模型得到的输出，使用同一个会话模型 `deepseek-account / deepseek-flash`（模型选择器显示为 DeepSeek-V4.1-Flash）、**模式：自动**，但**故意选用三条不同的草稿**，分别对应各自最适合的强度。轻改与深化两条来自插件 **1.5.0**（1.5.1 未改动这两档），标准一条用 **1.5.1** 重新实测。输出未手工修改，三条都在各自目标字数内，未触发自动精简。
+下面三条是用真实模型得到的输出，使用同一个会话模型 `deepseek-account / deepseek-flash`（模型选择器显示为 DeepSeek-V4.1-Flash）、**模式：自动**，但**故意选用三条不同的草稿**，分别对应各自最适合的强度。轻改与标准两条为 **2026-12-28** 在 DSH `0.4.0-rc.1` 上产出（插件 1.5.0 / 1.5.1），深化一条为 **2026-12-30** 用插件 **1.5.2** 在 DSH `0.4.1-alpha.1` 上重新实测。输出未手工修改，三条都在各自目标字数内，未触发自动精简。
 
 **要点：强度不是同一句话「改多改少」的旋钮，而是按任务状态选择。** 草稿已经说清楚时就该轻改；任务明确但缺若干关键交付要求时用标准；只有一个宽泛想法、主动把实现决定交给执行者时，才值得深化成完整提示词模板。
 
@@ -184,30 +184,29 @@ dsh plugin --profile desktop remove @flame-creator01/dsh-prompt-improver   # 卸
 
 ### 深化 · 想法宽泛，适合专业提示词模板
 
-- 草稿（26 字）：`帮我做个个人博客，技术方案你定，以后我自己更新文章。`
-- 优化后（162 字，6.23×，目标不超过 180 字；写作模式，全部技巧卡）：
+- 草稿（10 字）：`帮我做一个日程管理器`
+- 优化后（172 字，17.20×，目标不超过 180 字；通用模式，全部技巧卡）：
 
 ```text
 # 角色
-资深全栈工程师
+你是资深工程师。
 
 # 任务
-为博主设计并搭建个人博客，技术方案由你自选。
+做一个可运行的日程管理器。
 
-# 背景与目的
-博主今后自行更新文章，需易上手；读者与主题[待补充：…]。
+# 背景与目标
+供个人管理日常安排，需便于后续扩展。
 
-# 内容要求
-给出可部署站点与发文流程说明；不写无关铺垫。
+# 要求
+1. 支持新增、编辑、删除、查看日程。
+2. 技术栈用[待补充：…]，数据存于[待补充：…]。
+3. 不做登录与多端同步；验收：可运行并演示增删改查。
 
 # 输出格式
-技术方案+目录结构+关键代码。
-
-# 语气与篇幅
-简洁务实，控制在[待补充：字数]。
+完整代码+运行说明，≤[待补充：字数]。
 ```
 
-为什么适合深化：这只是一个宽泛想法，而且用户明确把技术方案交给执行者。深化档按专业模板展开为角色、任务、背景与目的、内容要求、输出格式、语气与篇幅；把「以后我自己更新文章」转成「易上手」和「发文流程说明」，同时保留技术方案自选，对读者、主题、字数用 `[待补充：…]` 占位而不编造。实际输出会随模型、设备和设置变化。
+为什么适合深化：这只是一个宽泛想法，没有说明角色、功能范围、技术栈、数据存储或交付形式。深化档按专业模板展开为角色、任务、背景与目标、要求、输出格式：补出「可运行」、个人日常安排、新增/编辑/删除/查看日程与验收方式；技术栈、数据存储和字数用 `[待补充：…]` 占位，没有替用户选定。模型还自行补了「不做登录与多端同步」这条范围限定，原稿并未明确；实际输出会随模型、设备和设置变化。
 
 ## 配置
 
